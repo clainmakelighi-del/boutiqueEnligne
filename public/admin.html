@@ -22,6 +22,7 @@
     /* Modal Backdrop */
     .modal-backdrop {
       background-color: rgba(0, 0, 0, 0.4);
+      -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
     }
   </style>
@@ -218,21 +219,22 @@
       </div>
 
       <!-- Barre d'outils (Recherche, Filtres, Bouton Ajouter) -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div
+        class="bg-white p-4 rounded-2xl shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         <div class="flex flex-1 flex-wrap items-center gap-3">
           <div class="relative flex-1 min-w-[200px]">
             <input id="prod-search" type="text" placeholder="Rechercher un produit..." oninput="renderAdminProducts()"
               class="w-full pl-9 pr-3.5 py-2.5 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
           </div>
-          <select id="prod-category-filter" onchange="renderAdminProducts()"
+          <select id="prod-category-filter" title="Filtrer par catégorie" aria-label="Filtrer par catégorie" onchange="renderAdminProducts()"
             class="px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-pink-400 text-gray-700">
             <option value="all">Toutes les catégories</option>
             <option value="caps">Casquettes</option>
             <option value="sacs">Sacs & Maroquinerie</option>
             <option value="parfums">Parfums</option>
           </select>
-          <select id="prod-stock-filter" onchange="renderAdminProducts()"
+          <select id="prod-stock-filter" title="Filtrer par niveau de stock" aria-label="Filtrer par niveau de stock" onchange="renderAdminProducts()"
             class="px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-pink-400 text-gray-700">
             <option value="all">Tous les stocks</option>
             <option value="in_stock">🟢 En stock (> 3)</option>
@@ -260,7 +262,8 @@
       <div class="bg-white rounded-2xl shadow-md overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 text-gray-500 font-semibold text-xs uppercase tracking-wider border-b border-gray-100">
+            <thead
+              class="bg-gray-50 text-gray-500 font-semibold text-xs uppercase tracking-wider border-b border-gray-100">
               <tr>
                 <th class="py-3 px-4">Produit</th>
                 <th class="py-3 px-4">Catégorie</th>
@@ -287,7 +290,8 @@
             <span>🏷️</span> Changer le Nom &amp; la Bannière du Site
           </h2>
           <p class="text-sm text-gray-500 mt-1">
-            Modifiez le nom de votre boutique et la grande photo d'accueil visibles par vos clients sur <span class="font-semibold text-pink-600">http://localhost:3000</span>.
+            Modifiez le nom de votre boutique et la grande photo d'accueil visibles par vos clients sur <span
+              class="font-semibold text-pink-600">http://localhost:3000</span>.
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -299,15 +303,19 @@
       </div>
 
       <!-- Bloc : Modification directe du Nom du Site -->
-      <div class="bg-gradient-to-r from-pink-50 via-rose-50 to-orange-50 border-2 border-pink-200 rounded-2xl p-5 space-y-3 shadow-sm">
+      <div
+        class="bg-gradient-to-r from-pink-50 via-rose-50 to-orange-50 border-2 border-pink-200 rounded-2xl p-5 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <label class="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-2">
             <span>🏷️</span> Nom de la boutique / Titre du site
           </label>
-          <span class="text-xs text-pink-600 font-bold bg-white px-2.5 py-1 rounded-full border border-pink-200">Affichage en direct</span>
+          <span
+            class="text-xs text-pink-600 font-bold bg-white px-2.5 py-1 rounded-full border border-pink-200">Affichage
+            en direct</span>
         </div>
         <p class="text-xs text-gray-600">
-          Tapez le nouveau nom ci-dessous. Il s'affiche en grand sur la bannière de la boutique et dans l'onglet du navigateur :
+          Tapez le nouveau nom ci-dessous. Il s'affiche en grand sur la bannière de la boutique et dans l'onglet du
+          navigateur :
         </p>
         <div class="flex flex-col sm:flex-row gap-3">
           <input id="set-store-name-banner" type="text" placeholder="Ex: BELROSE WALLY ou BELSHOP"
@@ -328,12 +336,17 @@
           </label>
           <span class="text-xs text-gray-400">Rendu temps réel</span>
         </div>
-        <div class="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden bg-black shadow-lg flex items-center justify-center text-center border-2 border-gray-100">
+        <div
+          class="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden bg-black shadow-lg flex items-center justify-center text-center border-2 border-gray-100">
           <img id="banner-live-preview" src="assets/BARNNIERED.PNG" alt="Aperçu bannière"
-            class="absolute inset-0 w-full h-full object-cover opacity-60 transition-all duration-300" onerror="this.src='assets/affiche.png'">
+            class="absolute inset-0 w-full h-full object-cover opacity-60 transition-all duration-300"
+            onerror="this.src='assets/affiche.png'">
           <div class="relative z-10 px-4">
-            <span class="inline-block px-3 py-1 bg-black/50 backdrop-blur-sm text-white text-xs rounded-full uppercase tracking-wider font-bold mb-2">En-tête de votre boutique</span>
-            <h3 id="banner-preview-title" class="font-display text-4xl md:text-6xl font-extrabold text-pink-400 drop-shadow-md">BELROSE WALLY</h3>
+            <span
+              class="inline-block px-3 py-1 bg-black/50 backdrop-blur-sm text-white text-xs rounded-full uppercase tracking-wider font-bold mb-2">En-tête
+              de votre boutique</span>
+            <h3 id="banner-preview-title"
+              class="font-display text-4xl md:text-6xl font-extrabold text-pink-400 drop-shadow-md">BELROSE WALLY</h3>
             <p class="text-base md:text-xl font-bold tracking-widest uppercase text-white mt-1">SHOP.</p>
           </div>
         </div>
@@ -341,15 +354,19 @@
 
       <!-- Zone de sélection et boutons d'action -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="border-2 border-dashed border-gray-300 hover:border-[#ff6469] rounded-2xl p-6 text-center cursor-pointer transition-all bg-gray-50 hover:bg-pink-50/40 flex flex-col items-center justify-center group"
+        <div
+          class="border-2 border-dashed border-gray-300 hover:border-[#ff6469] rounded-2xl p-6 text-center cursor-pointer transition-all bg-gray-50 hover:bg-pink-50/40 flex flex-col items-center justify-center group"
           onclick="document.getElementById('banner-file-input').click()">
-          <input type="file" id="banner-file-input" accept="image/*" class="hidden" onchange="handleBannerFileSelect(event)">
-          <div class="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">
+          <input type="file" id="banner-file-input" title="Importer la photo de bannière" aria-label="Importer la photo de bannière" accept="image/*" class="hidden"
+            onchange="handleBannerFileSelect(event)">
+          <div
+            class="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center text-3xl mb-3 group-hover:scale-110 transition-transform">
             📸
           </div>
           <p class="text-sm font-bold text-gray-900">Cliquez pour importer votre photo</p>
           <p class="text-xs text-gray-500 mt-1">PNG, JPG, JPEG ou WEBP depuis votre ordinateur</p>
-          <button type="button" class="mt-4 px-5 py-2.5 bg-[#ff6469] group-hover:bg-[#e05257] text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center gap-2">
+          <button type="button"
+            class="mt-4 px-5 py-2.5 bg-[#ff6469] group-hover:bg-[#e05257] text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center gap-2">
             <span>📁</span> Parcourir mes fichiers...
           </button>
         </div>
@@ -360,7 +377,8 @@
               <span>⚡</span> Sauvegarde instantanée
             </h4>
             <p class="text-xs text-gray-500 mb-3">
-              Après avoir choisi votre image, cliquez sur le bouton vert ci-dessous. La photo sera automatiquement enregistrée sur le serveur et affichée immédiatement sur la boutique.
+              Après avoir choisi votre image, cliquez sur le bouton vert ci-dessous. La photo sera automatiquement
+              enregistrée sur le serveur et affichée immédiatement sur la boutique.
             </p>
             <div id="banner-status-msg" class="text-xs font-semibold py-2.5 px-3.5 rounded-xl hidden mb-3"></div>
           </div>
@@ -399,31 +417,38 @@
             Palettes Recommandées (1 clic pour choisir)
           </label>
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-            <button type="button" onclick="selectColorPreset('#ff6469', '#f472b6')" class="p-2.5 rounded-xl border border-gray-200 hover:border-pink-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-pink-50/50">
+            <button type="button" onclick="selectColorPreset('#ff6469', '#f472b6')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-pink-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-pink-50/50">
               <span class="w-5 h-5 rounded-full bg-[#ff6469] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Rose Luxe</span>
             </button>
-            <button type="button" onclick="selectColorPreset('#D4AF37', '#fde047')" class="p-2.5 rounded-xl border border-gray-200 hover:border-amber-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-amber-50/50">
+            <button type="button" onclick="selectColorPreset('#D4AF37', '#fde047')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-amber-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-amber-50/50">
               <span class="w-5 h-5 rounded-full bg-[#D4AF37] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Or Royal</span>
             </button>
-            <button type="button" onclick="selectColorPreset('#059669', '#34d399')" class="p-2.5 rounded-xl border border-gray-200 hover:border-emerald-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-emerald-50/50">
+            <button type="button" onclick="selectColorPreset('#059669', '#34d399')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-emerald-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-emerald-50/50">
               <span class="w-5 h-5 rounded-full bg-[#059669] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Émeraude</span>
             </button>
-            <button type="button" onclick="selectColorPreset('#2563eb', '#60a5fa')" class="p-2.5 rounded-xl border border-gray-200 hover:border-blue-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-blue-50/50">
+            <button type="button" onclick="selectColorPreset('#2563eb', '#60a5fa')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-blue-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-blue-50/50">
               <span class="w-5 h-5 rounded-full bg-[#2563eb] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Bleu Océan</span>
             </button>
-            <button type="button" onclick="selectColorPreset('#7c3aed', '#a78bfa')" class="p-2.5 rounded-xl border border-gray-200 hover:border-purple-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-purple-50/50">
+            <button type="button" onclick="selectColorPreset('#7c3aed', '#a78bfa')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-purple-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-purple-50/50">
               <span class="w-5 h-5 rounded-full bg-[#7c3aed] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Violet Prestige</span>
             </button>
-            <button type="button" onclick="selectColorPreset('#e11d48', '#fb7185')" class="p-2.5 rounded-xl border border-gray-200 hover:border-rose-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-rose-50/50">
+            <button type="button" onclick="selectColorPreset('#e11d48', '#fb7185')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-rose-500 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-rose-50/50">
               <span class="w-5 h-5 rounded-full bg-[#e11d48] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Rouge Rubis</span>
             </button>
-            <button type="button" onclick="selectColorPreset('#111827', '#e5e7eb')" class="p-2.5 rounded-xl border border-gray-200 hover:border-gray-900 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-gray-100">
+            <button type="button" onclick="selectColorPreset('#111827', '#e5e7eb')"
+              class="p-2.5 rounded-xl border border-gray-200 hover:border-gray-900 transition-all text-left flex items-center gap-2 bg-gray-50 hover:bg-gray-100">
               <span class="w-5 h-5 rounded-full bg-[#111827] shadow-sm flex-shrink-0"></span>
               <span class="text-xs font-semibold text-gray-700">Noir Élégant</span>
             </button>
@@ -433,18 +458,18 @@
         <!-- Sélecteurs personnalisés -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
           <div class="flex items-center gap-3 p-3.5 bg-gray-50 rounded-xl border border-gray-200">
-            <input type="color" id="picker-primary-color" value="#ff6469" oninput="handleCustomColorChange()"
+            <input type="color" id="picker-primary-color" title="Couleur Principale" aria-label="Couleur Principale" value="#ff6469" oninput="handleCustomColorChange()"
               class="w-12 h-12 rounded-lg cursor-pointer border-0 bg-transparent">
             <div>
-              <label class="block text-xs font-bold text-gray-800">Couleur Principale (Boutons &amp; Prix)</label>
+              <label for="picker-primary-color" class="block text-xs font-bold text-gray-800">Couleur Principale (Boutons &amp; Prix)</label>
               <span id="label-primary-color" class="text-xs font-mono font-semibold text-pink-600">#ff6469</span>
             </div>
           </div>
           <div class="flex items-center gap-3 p-3.5 bg-gray-50 rounded-xl border border-gray-200">
-            <input type="color" id="picker-secondary-color" value="#f472b6" oninput="handleCustomColorChange()"
+            <input type="color" id="picker-secondary-color" title="Couleur du Titre Bannière" aria-label="Couleur du Titre Bannière" value="#f472b6" oninput="handleCustomColorChange()"
               class="w-12 h-12 rounded-lg cursor-pointer border-0 bg-transparent">
             <div>
-              <label class="block text-xs font-bold text-gray-800">Couleur du Titre Bannière &amp; Accents</label>
+              <label for="picker-secondary-color" class="block text-xs font-bold text-gray-800">Couleur du Titre Bannière &amp; Accents</label>
               <span id="label-secondary-color" class="text-xs font-mono font-semibold text-pink-600">#f472b6</span>
             </div>
           </div>
@@ -460,7 +485,8 @@
             <span>👁️</span> Choisir les Catégories Affichées sur le Site
           </h2>
           <p class="text-sm text-gray-500 mt-1">
-            Activez ou désactivez les catégories en 1 clic. Les catégories désactivées (ex: Parfums, Sacs...) seront immédiatement masquées de la boutique publique.
+            Activez ou désactivez les catégories en 1 clic. Les catégories désactivées (ex: Parfums, Sacs...) seront
+            immédiatement masquées de la boutique publique.
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -474,7 +500,8 @@
       <!-- Liste des Catégories avec Toggles interactifs -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Casquettes -->
-        <div class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
+        <div
+          class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
             <span class="text-3xl">🧢</span>
             <div>
@@ -483,13 +510,16 @@
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="toggle-cat-caps" checked class="sr-only peer" onchange="previewCategoryToggle()">
-            <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]"></div>
+            <input type="checkbox" id="toggle-cat-caps" title="Activer ou désactiver les casquettes" aria-label="Activer ou désactiver les casquettes" checked class="sr-only peer" onchange="previewCategoryToggle()">
+            <div
+              class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]">
+            </div>
           </label>
         </div>
 
         <!-- Sacs & Maroquinerie -->
-        <div class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
+        <div
+          class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
             <span class="text-3xl">👜</span>
             <div>
@@ -498,13 +528,16 @@
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="toggle-cat-sacs" checked class="sr-only peer" onchange="previewCategoryToggle()">
-            <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]"></div>
+            <input type="checkbox" id="toggle-cat-sacs" title="Activer ou désactiver les sacs et maroquinerie" aria-label="Activer ou désactiver les sacs et maroquinerie" checked class="sr-only peer" onchange="previewCategoryToggle()">
+            <div
+              class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]">
+            </div>
           </label>
         </div>
 
         <!-- Parfums -->
-        <div class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
+        <div
+          class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
             <span class="text-3xl">🧴</span>
             <div>
@@ -513,13 +546,17 @@
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="toggle-cat-parfums" checked class="sr-only peer" onchange="previewCategoryToggle()">
-            <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]"></div>
+            <input type="checkbox" id="toggle-cat-parfums" title="Activer ou désactiver les parfums" aria-label="Activer ou désactiver les parfums" checked class="sr-only peer"
+              onchange="previewCategoryToggle()">
+            <div
+              class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]">
+            </div>
           </label>
         </div>
 
         <!-- Chaînette & Bijoux -->
-        <div class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
+        <div
+          class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
             <span class="text-3xl">💎</span>
             <div>
@@ -528,8 +565,11 @@
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="toggle-cat-chainette" checked class="sr-only peer" onchange="previewCategoryToggle()">
-            <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]"></div>
+            <input type="checkbox" id="toggle-cat-chainette" title="Activer ou désactiver la chaînette et bijoux" aria-label="Activer ou désactiver la chaînette et bijoux" checked class="sr-only peer"
+              onchange="previewCategoryToggle()">
+            <div
+              class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]">
+            </div>
           </label>
         </div>
       </div>
@@ -537,10 +577,12 @@
       <!-- Actions rapides : Tout cocher / Décocher -->
       <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
         <div class="flex items-center gap-2">
-          <button type="button" onclick="setAllCategories(true)" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-white border border-indigo-200 hover:bg-indigo-50 px-3 py-1.5 rounded-lg shadow-sm transition-all">
+          <button type="button" onclick="setAllCategories(true)"
+            class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-white border border-indigo-200 hover:bg-indigo-50 px-3 py-1.5 rounded-lg shadow-sm transition-all">
             ✅ Tout activer
           </button>
-          <button type="button" onclick="setAllCategories(false)" class="text-xs font-bold text-gray-600 hover:text-gray-800 bg-white border border-gray-200 hover:bg-gray-100 px-3 py-1.5 rounded-lg shadow-sm transition-all">
+          <button type="button" onclick="setAllCategories(false)"
+            class="text-xs font-bold text-gray-600 hover:text-gray-800 bg-white border border-gray-200 hover:bg-gray-100 px-3 py-1.5 rounded-lg shadow-sm transition-all">
             ❌ Tout désactiver
           </button>
         </div>
@@ -574,7 +616,8 @@
           <tbody id="orders-tbody"></tbody>
         </table>
       </div>
-      <p id="orders-empty" class="text-gray-400 italic text-sm py-6 text-center hidden">Aucune commande pour le moment.</p>
+      <p id="orders-empty" class="text-gray-400 italic text-sm py-6 text-center hidden">Aucune commande pour le moment.
+      </p>
     </section>
 
     <!-- SECTION 2 : INSCRIPTION MANUELLE CLIENT -->
@@ -607,40 +650,45 @@
         <!-- Photo de profil / logo du site -->
         <div class="flex items-center gap-5 p-4 bg-gray-50 rounded-2xl border border-gray-100">
           <div class="relative">
-            <img id="site-logo-preview" src="assets/BARNNIERED.PNG"
-              alt="Logo du site" class="w-20 h-20 rounded-2xl object-cover border-2 border-pink-200 shadow-md bg-white">
-            <span class="absolute -bottom-1 -right-1 bg-pink-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">LOGO</span>
+            <img id="site-logo-preview" src="assets/BARNNIERED.PNG" alt="Logo du site"
+              class="w-20 h-20 rounded-2xl object-cover border-2 border-pink-200 shadow-md bg-white">
+            <span
+              class="absolute -bottom-1 -right-1 bg-pink-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">LOGO</span>
           </div>
           <div class="flex-1">
             <p class="text-sm font-bold text-gray-800 mb-1">Photo / Logo du Site</p>
-            <p class="text-xs text-gray-500 mb-3">Choisissez une image qui apparaîtra comme bannière principale de votre boutique.</p>
-            <label class="cursor-pointer bg-[#ff6469] hover:bg-[#e05257] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow inline-flex items-center gap-2">
+            <p class="text-xs text-gray-500 mb-3">Choisissez une image qui apparaîtra comme bannière principale de votre
+              boutique.</p>
+            <label
+              class="cursor-pointer bg-[#ff6469] hover:bg-[#e05257] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow inline-flex items-center gap-2">
               📷 Changer la Photo
-              <input type="file" id="site-logo-upload" accept="image/*" class="hidden" onchange="handleSiteLogoUpload(event)">
+              <input type="file" id="site-logo-upload" title="Changer la photo ou logo du site" aria-label="Changer la photo ou logo du site" accept="image/*" class="hidden"
+                onchange="handleSiteLogoUpload(event)">
             </label>
-            <button onclick="resetSiteLogo()" class="ml-2 text-xs text-gray-400 hover:text-red-500 underline transition-colors">Réinitialiser</button>
+            <button onclick="resetSiteLogo()"
+              class="ml-2 text-xs text-gray-400 hover:text-red-500 underline transition-colors">Réinitialiser</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Nom de la boutique</label>
-            <input id="set-store-name" type="text" value="BELROSE WALLY"
+            <label for="set-store-name" class="block text-xs font-semibold text-gray-600 mb-1">Nom de la boutique</label>
+            <input id="set-store-name" type="text" placeholder="BELROSE WALLY" title="Nom de la boutique" value="BELROSE WALLY"
               class="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Ville / Pays</label>
-            <input id="set-city" type="text" value="Libreville, Gabon"
+            <label for="set-city" class="block text-xs font-semibold text-gray-600 mb-1">Ville / Pays</label>
+            <input id="set-city" type="text" placeholder="Libreville, Gabon" title="Ville / Pays" value="Libreville, Gabon"
               class="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">E-mail Réception des Commandes</label>
-            <input id="set-notify-email" type="email" placeholder="admin@belrosewally.com"
+            <label for="set-notify-email" class="block text-xs font-semibold text-gray-600 mb-1">E-mail Réception des Commandes</label>
+            <input id="set-notify-email" type="email" placeholder="admin@belrosewally.com" title="E-mail Réception des Commandes"
               class="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Numéro WhatsApp Boutique</label>
-            <input id="set-whatsapp" type="text" placeholder="+24100000000"
+            <label for="set-whatsapp" class="block text-xs font-semibold text-gray-600 mb-1">Numéro WhatsApp Boutique</label>
+            <input id="set-whatsapp" type="text" placeholder="+24100000000" title="Numéro WhatsApp Boutique"
               class="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
         </div>
@@ -654,7 +702,8 @@
       <!-- Test Envoi Code Mail -->
       <div class="bg-white rounded-2xl p-4 md:p-6 shadow-md space-y-3">
         <h3 class="font-bold text-lg text-gray-900">✉️ Test d'envoi de Code par E-mail</h3>
-        <p class="text-xs text-gray-500">Envoyez un code de test pour vérifier la délivrabilité de votre service e-mail.</p>
+        <p class="text-xs text-gray-500">Envoyez un code de test pour vérifier la délivrabilité de votre service e-mail.
+        </p>
         <div class="flex gap-3 max-w-md">
           <input id="test-email-input" type="email" placeholder="votre-email@gmail.com"
             class="flex-1 px-3.5 py-2.5 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
@@ -685,8 +734,8 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Catégorie *</label>
-            <select id="modal-prod-cat"
+            <label for="modal-prod-cat" class="block text-xs font-semibold text-gray-600 mb-1">Catégorie *</label>
+            <select id="modal-prod-cat" title="Catégorie du produit" aria-label="Catégorie du produit"
               class="w-full px-3.5 py-2 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
               <option value="caps">Casquettes</option>
               <option value="sacs">Sacs & Maroquinerie</option>
@@ -694,21 +743,21 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Prix (FCFA) *</label>
-            <input id="modal-prod-price" type="number" min="0" step="500" placeholder="15000"
+            <label for="modal-prod-price" class="block text-xs font-semibold text-gray-600 mb-1">Prix (FCFA) *</label>
+            <input id="modal-prod-price" type="number" min="0" step="500" placeholder="15000" title="Prix en FCFA"
               class="w-full px-3.5 py-2 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Quantité en Stock *</label>
-            <input id="modal-prod-stock" type="number" min="0" placeholder="10"
+            <label for="modal-prod-stock" class="block text-xs font-semibold text-gray-600 mb-1">Quantité en Stock *</label>
+            <input id="modal-prod-stock" type="number" min="0" placeholder="10" title="Quantité en Stock"
               class="w-full px-3.5 py-2 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Seuil Alerte Stock Faible</label>
-            <input id="modal-prod-alert" type="number" min="1" value="3"
+            <label for="modal-prod-alert" class="block text-xs font-semibold text-gray-600 mb-1">Seuil Alerte Stock Faible</label>
+            <input id="modal-prod-alert" type="number" min="1" value="3" placeholder="3" title="Seuil Alerte Stock Faible"
               class="w-full px-3.5 py-2 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
           </div>
         </div>
@@ -716,31 +765,44 @@
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Image (URL, Choix Rapide ou Importer)</label>
           <div class="flex gap-2">
-            <input id="modal-prod-img" type="text" placeholder="assets/casquette (1).png ou URL en ligne" oninput="updateImagePreview()"
+            <input id="modal-prod-img" type="text" placeholder="assets/casquette (1).png ou URL en ligne"
+              oninput="updateImagePreview()"
               class="flex-1 w-full px-3.5 py-2 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
-            <label class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-xl text-sm font-semibold cursor-pointer transition-all flex items-center justify-center whitespace-nowrap shadow-sm">
+            <label
+              class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-xl text-sm font-semibold cursor-pointer transition-all flex items-center justify-center whitespace-nowrap shadow-sm">
               <span>📂 Parcourir</span>
-              <input type="file" id="modal-prod-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+              <input type="file" id="modal-prod-upload" title="Importer une image de produit" aria-label="Importer une image de produit" accept="image/*" class="hidden"
+                onchange="handleImageUpload(event)">
             </label>
           </div>
-          
+
           <!-- Raccourcis Photos Locales Disponibles -->
           <div class="mt-2 flex items-center gap-2 overflow-x-auto pb-1">
             <span class="text-[11px] text-gray-400 whitespace-nowrap">Photos locales :</span>
-            <button type="button" onclick="selectPresetImg('assets/casquette (1).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 1</button>
-            <button type="button" onclick="selectPresetImg('assets/casquette (2).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 2</button>
-            <button type="button" onclick="selectPresetImg('assets/casquette (3).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 3</button>
-            <button type="button" onclick="selectPresetImg('assets/casquette (4).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 4</button>
-            <button type="button" onclick="selectPresetImg('assets/sac 1 (1).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Sac 1</button>
-            <button type="button" onclick="selectPresetImg('assets/sac 1 (2).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Sac 2</button>
-            <button type="button" onclick="selectPresetImg('assets/sac 1 (3).png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Sac 3</button>
-            <button type="button" onclick="selectPresetImg('assets/parfuns 3.png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Parfum 1</button>
-            <button type="button" onclick="selectPresetImg('assets/parfuns.png')" class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Parfum 2</button>
+            <button type="button" onclick="selectPresetImg('assets/casquette (1).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 1</button>
+            <button type="button" onclick="selectPresetImg('assets/casquette (2).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 2</button>
+            <button type="button" onclick="selectPresetImg('assets/casquette (3).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 3</button>
+            <button type="button" onclick="selectPresetImg('assets/casquette (4).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Casquette 4</button>
+            <button type="button" onclick="selectPresetImg('assets/sac 1 (1).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Sac 1</button>
+            <button type="button" onclick="selectPresetImg('assets/sac 1 (2).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Sac 2</button>
+            <button type="button" onclick="selectPresetImg('assets/sac 1 (3).png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Sac 3</button>
+            <button type="button" onclick="selectPresetImg('assets/parfuns 3.png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Parfum 1</button>
+            <button type="button" onclick="selectPresetImg('assets/parfuns.png')"
+              class="text-xs px-2 py-1 bg-gray-100 hover:bg-pink-100 rounded-lg whitespace-nowrap">Parfum 2</button>
           </div>
-          
+
           <!-- Prévisualisation Image -->
           <div class="mt-2 flex items-center gap-3 p-2 bg-gray-50 rounded-xl">
-            <img id="modal-prod-preview" src="assets/casquette (1).png" alt="Aperçu" class="w-12 h-12 object-contain rounded-lg bg-white border border-gray-100">
+            <img id="modal-prod-preview" src="assets/casquette (1).png" alt="Aperçu"
+              class="w-12 h-12 object-contain rounded-lg bg-white border border-gray-100">
             <span class="text-xs text-gray-500">Aperçu visuel de la vignette</span>
           </div>
         </div>
@@ -1087,7 +1149,7 @@
       const filtered = currentProducts.filter(p => {
         const matchSearch = p.name.toLowerCase().includes(search) || (p.desc && p.desc.toLowerCase().includes(search));
         const matchCat = catFilter === 'all' || p.category === catFilter;
-        
+
         let matchStock = true;
         const s = Number(p.stock) || 0;
         const thresh = Number(p.alertThreshold) || 3;
@@ -1357,9 +1419,9 @@
     function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      
+
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         document.getElementById('modal-prod-img').value = e.target.result;
         updateImagePreview();
       };
@@ -1429,10 +1491,10 @@
         currentProducts = [...INITIAL_CATALOG];
         // Enregistre les nouveaux produits dans le cache local
         localStorage.setItem('belrose_products', JSON.stringify(currentProducts));
-        
+
         // Optionnel : Forcer l'API backend à se synchroniser si nécessaire (boucle sur INITIAL_CATALOG)
         // currentProducts.forEach(p => persistProducts(p));
-        
+
         renderAdminProducts();
         alert('Base de données actualisée avec succès !');
       }
@@ -1444,15 +1506,15 @@
       // Synchronisation API serveur
       try {
         if (deletedId) {
-          fetch(`/api/products?id=${encodeURIComponent(deletedId)}`, { method: 'DELETE' }).catch(() => {});
+          fetch(`/api/products?id=${encodeURIComponent(deletedId)}`, { method: 'DELETE' }).catch(() => { });
         } else if (savedProduct) {
           fetch('/api/products', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(savedProduct)
-          }).catch(() => {});
+          }).catch(() => { });
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // =========================================================================
@@ -1557,9 +1619,9 @@
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         pendingBannerBase64 = e.target.result;
-        
+
         // Mettre à jour les aperçus immédiatement
         const preview = document.getElementById('banner-live-preview');
         if (preview) preview.src = pendingBannerBase64;

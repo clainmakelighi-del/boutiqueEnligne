@@ -9,7 +9,7 @@
       "stock": 12,
       "alertThreshold": 3,
       "img": "assets/casquette (1).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "c2",
@@ -20,7 +20,7 @@
       "stock": 4,
       "alertThreshold": 3,
       "img": "assets/casquette (2).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "c3",
@@ -31,7 +31,7 @@
       "stock": 2,
       "alertThreshold": 3,
       "img": "assets/casquette (3).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "c4",
@@ -42,7 +42,7 @@
       "stock": 0,
       "alertThreshold": 3,
       "img": "assets/casquette (4).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "s1",
@@ -53,7 +53,7 @@
       "stock": 8,
       "alertThreshold": 3,
       "img": "assets/sac 1 (1).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "s2",
@@ -64,7 +64,7 @@
       "stock": 5,
       "alertThreshold": 3,
       "img": "assets/sac 1 (2).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "s3",
@@ -75,7 +75,7 @@
       "stock": 1,
       "alertThreshold": 3,
       "img": "assets/sac 1 (3).png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "p1",
@@ -86,7 +86,7 @@
       "stock": 15,
       "alertThreshold": 3,
       "img": "assets/parfuns 3.png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": "p2",
@@ -97,7 +97,7 @@
       "stock": 10,
       "alertThreshold": 3,
       "img": "assets/parfuns.png",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     }
   ],
   "orders": [
@@ -117,7 +117,7 @@
       "total": 18000,
       "payment_method": "Paiement à la livraison",
       "status": "en_attente",
-      "created_at": "2026-10-30T01:36:22.608Z"
+      "created_at": "2026-11-02T22:30:48.354Z"
     },
     {
       "id": 2,
@@ -135,7 +135,7 @@
       "total": 45000,
       "payment_method": "Paiement à la livraison",
       "status": "confirmee",
-      "created_at": "2026-10-29T03:36:22.608Z"
+      "created_at": "2026-11-02T00:30:48.354Z"
     },
     {
       "id": 3,
@@ -153,7 +153,7 @@
       "total": 35000,
       "payment_method": "Paiement à la livraison",
       "status": "livree",
-      "created_at": "2026-10-28T03:36:22.608Z"
+      "created_at": "2026-11-01T00:30:48.354Z"
     }
   ],
   "clients": [
@@ -165,7 +165,7 @@
       "address": "Libreville, Glass",
       "source": "en_ligne",
       "notes": "Client régulier",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": 2,
@@ -175,7 +175,7 @@
       "address": "Libreville, Louis",
       "source": "en_ligne",
       "notes": "",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     },
     {
       "id": 3,
@@ -185,7 +185,20 @@
       "address": "Libreville, Akébé",
       "source": "manuel",
       "notes": "Visite boutique physique",
-      "created_at": "2026-10-30T03:36:22.608Z"
+      "created_at": "2026-11-03T00:30:48.354Z"
     }
-  ]
+  ],
+  "settings": {
+    "storeName": "BELROSE WALLY",
+    "city": "Libreville, Gabon",
+    "whatsappPhone": "+241 77 00 11 22",
+    "notifyEmail": "magnagamakelighiclainn@gmail.com",
+    "orderNotifications": true,
+    "bannerUrl": "assets/BARNNIERED.PNG",
+    "primaryColor": "#111827",
+    "secondaryColor": "#e5e7eb",
+    "activeCategories": [
+      "parfums"
+    ]
+  }
 }
