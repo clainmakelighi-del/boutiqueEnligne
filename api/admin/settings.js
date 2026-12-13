@@ -20,7 +20,13 @@ const DEFAULT_SETTINGS = {
   bannerUrl: 'assets/BARNNIERED.PNG',
   primaryColor: '#ff6469',
   secondaryColor: '#f472b6',
-  activeCategories: ['caps', 'sacs', 'parfums', 'chaînette & bijoux']
+  activeCategories: ['caps', 'sacs', 'parfums', 'chaînette & bijoux'],
+  googleAdsEnabled: true,
+  googleAdsClientId: '',
+  googleAdsSlotId: '',
+  featuredProductId: '',
+  featuredTitle: 'Article du mois',
+  featuredSubtitle: 'Sélection exclusive du moment'
 };
 
 function getSettings() {
@@ -88,7 +94,13 @@ module.exports = async function handler(req, res) {
         bannerUrl,
         bannerBase64,
         primaryColor,
-        secondaryColor
+        secondaryColor,
+        googleAdsEnabled,
+        googleAdsClientId,
+        googleAdsSlotId,
+        featuredProductId,
+        featuredTitle,
+        featuredSubtitle
       } = req.body || {};
 
       let finalBannerUrl = bannerUrl || current.bannerUrl;
@@ -123,7 +135,13 @@ module.exports = async function handler(req, res) {
         bannerUrl: finalBannerUrl,
         primaryColor: primaryColor || current.primaryColor || '#ff6469',
         secondaryColor: secondaryColor || current.secondaryColor || '#f472b6',
-        activeCategories: req.body.activeCategories !== undefined ? req.body.activeCategories : (current.activeCategories || ['caps', 'sacs', 'parfums', 'chaînette & bijoux'])
+        activeCategories: req.body.activeCategories !== undefined ? req.body.activeCategories : (current.activeCategories || ['caps', 'sacs', 'parfums', 'chaînette & bijoux']),
+        googleAdsEnabled: googleAdsEnabled !== undefined ? Boolean(googleAdsEnabled) : (current.googleAdsEnabled !== undefined ? Boolean(current.googleAdsEnabled) : true),
+        googleAdsClientId: googleAdsClientId !== undefined ? String(googleAdsClientId).trim() : (current.googleAdsClientId || ''),
+        googleAdsSlotId: googleAdsSlotId !== undefined ? String(googleAdsSlotId).trim() : (current.googleAdsSlotId || ''),
+        featuredProductId: featuredProductId !== undefined ? String(featuredProductId).trim() : (current.featuredProductId || ''),
+        featuredTitle: featuredTitle !== undefined ? String(featuredTitle).trim() : (current.featuredTitle || 'Article du mois'),
+        featuredSubtitle: featuredSubtitle !== undefined ? String(featuredSubtitle).trim() : (current.featuredSubtitle || 'Sélection exclusive du moment')
       };
 
       saveSettingsToDb(updated);

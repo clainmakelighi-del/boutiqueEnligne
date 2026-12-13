@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
 
     const code = storeOtp(email, purpose);
 
-    const emailSubject = `🔐 Code de vérification Admin — BELROSE WALLY (${code})`;
+    const emailSubject = `Code de vérification Admin — BELROSE WALLY (${code})`;
     const emailHtml = `
       <div style="font-family: sans-serif; padding: 20px; background-color: #f7f6f3; border-radius: 12px;">
         <h2 style="color: #ff6469; margin-bottom: 10px;">BELROSE WALLY - Sécurité Admin</h2>

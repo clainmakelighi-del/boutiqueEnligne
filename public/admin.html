@@ -30,6 +30,54 @@
 
 <body class="min-h-screen p-4 md:p-8 text-gray-800">
 
+  <!-- Icônes vectorielles réutilisables (style sobre Shopify / Polaris) -->
+  <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;"
+    xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="polaris-icon-eye" viewBox="0 0 24 24" fill="none">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+        <circle cx="12" cy="12" r="2.75" />
+      </symbol>
+      <symbol id="polaris-icon-save" viewBox="0 0 24 24" fill="none">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+        <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+        <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+      </symbol>
+      <symbol id="polaris-icon-cap" viewBox="0 0 24 24" fill="none">
+        <path d="M4 15v-2a7 7 0 0 1 14 0v2" />
+        <path d="M3 15.5c0-.3.2-.5.5-.5h14.5c2.2 0 3.5.7 3.5 1.7s-1.3 1.8-3.5 1.8H5a2 2 0 0 1-2-2v-1z" />
+        <path d="M11 6V4.5" />
+        <path d="M11 6c-1.5 2-2.2 4.8-2.2 9" />
+      </symbol>
+      <symbol id="polaris-icon-bag" viewBox="0 0 24 24" fill="none">
+        <path d="M5.5 8.5h13l1 10a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2l1-10z" />
+        <path d="M9 8.5V6.5a3 3 0 0 1 6 0v2" />
+        <path d="M5.8 12.5h12.4" />
+        <path d="M12 12.5v1.5" />
+      </symbol>
+      <symbol id="polaris-icon-perfume" viewBox="0 0 24 24" fill="none">
+        <rect x="9" y="3" width="6" height="3.5" rx="1" />
+        <path d="M10.5 6.5v2h3v-2" />
+        <rect x="5.5" y="8.5" width="13" height="12" rx="2.5" />
+        <rect x="8.5" y="12" width="7" height="5" rx="1" />
+      </symbol>
+      <symbol id="polaris-icon-jewelry" viewBox="0 0 24 24" fill="none">
+        <path d="M6.5 4.5h11l3.5 5-9 10.5-9-10.5 3.5-5z" />
+        <path d="M3 9.5h18" />
+        <path d="M9 4.5l-1.5 5 4.5 10.5 4.5-10.5L15 4.5" />
+      </symbol>
+      <symbol id="polaris-icon-check" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8.5 12.2l2.3 2.3 4.7-4.7" />
+      </symbol>
+      <symbol id="polaris-icon-x" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9.5l5 5" />
+        <path d="M14.5 9.5l-5 5" />
+      </symbol>
+    </defs>
+  </svg>
+
   <!-- ÉCRAN DE CONNEXION / INSCRIPTION -->
   <div id="login-screen" class="max-w-md mx-auto mt-12 bg-white rounded-2xl p-6 md:p-8 shadow-xl">
     <h1 class="font-display text-2xl md:text-3xl font-bold mb-2 text-center text-gray-900">BELROSE WALLY</h1>
@@ -488,8 +536,12 @@
     <section id="sec-categories" class="bg-white rounded-2xl p-6 shadow-md space-y-6 hidden">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-100">
         <div>
-          <h2 class="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <span>👁️</span> Choisir les Catégories Affichées sur le Site
+          <h2 class="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-[#303030] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <use href="#polaris-icon-eye" />
+            </svg>
+            <span>Choisir les Catégories Affichées sur le Site</span>
           </h2>
           <p class="text-sm text-gray-500 mt-1">
             Activez ou désactivez les catégories en 1 clic. Les catégories désactivées (ex: Parfums, Sacs...) seront
@@ -499,7 +551,11 @@
         <div class="flex items-center gap-2">
           <button onclick="saveCategoriesDisplay(this)" id="btn-save-categories"
             class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition-all flex items-center gap-2">
-            <span>💾</span> Enregistrer l'affichage
+            <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <use href="#polaris-icon-save" />
+            </svg>
+            <span>Enregistrer l'affichage</span>
           </button>
         </div>
       </div>
@@ -510,7 +566,12 @@
         <div
           class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
-            <span class="text-3xl">🧢</span>
+            <span class="inline-flex items-center justify-center text-[#303030] shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#polaris-icon-cap" />
+              </svg>
+            </span>
             <div>
               <h4 class="font-bold text-gray-900 text-base">Casquettes</h4>
               <p class="text-xs text-gray-500">Collection de casquettes de luxe et brodées</p>
@@ -530,7 +591,12 @@
         <div
           class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
-            <span class="text-3xl">👜</span>
+            <span class="inline-flex items-center justify-center text-[#303030] shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#polaris-icon-bag" />
+              </svg>
+            </span>
             <div>
               <h4 class="font-bold text-gray-900 text-base">Sacs &amp; Maroquinerie</h4>
               <p class="text-xs text-gray-500">Sacs classiques, bandoulières et cuirs de luxe</p>
@@ -550,7 +616,12 @@
         <div
           class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
-            <span class="text-3xl">🧴</span>
+            <span class="inline-flex items-center justify-center text-[#303030] shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#polaris-icon-perfume" />
+              </svg>
+            </span>
             <div>
               <h4 class="font-bold text-gray-900 text-base">Parfums</h4>
               <p class="text-xs text-gray-500">Fragrances envoûtantes et collections spéciales</p>
@@ -570,7 +641,12 @@
         <div
           class="border border-gray-200 rounded-2xl p-4 flex items-center justify-between hover:border-pink-300 transition-all bg-gray-50/50">
           <div class="flex items-center gap-3">
-            <span class="text-3xl">💎</span>
+            <span class="inline-flex items-center justify-center text-[#303030] shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#polaris-icon-jewelry" />
+              </svg>
+            </span>
             <div>
               <h4 class="font-bold text-gray-900 text-base">Chaînette &amp; Bijoux</h4>
               <p class="text-xs text-gray-500">Accessoires, chaînettes et bijoux raffinés</p>
@@ -591,12 +667,20 @@
       <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
         <div class="flex items-center gap-2">
           <button type="button" onclick="setAllCategories(true)"
-            class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-white border border-indigo-200 hover:bg-indigo-50 px-3 py-1.5 rounded-lg shadow-sm transition-all">
-            ✅ Tout activer
+            class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-white border border-indigo-200 hover:bg-indigo-50 px-3 py-1.5 rounded-lg shadow-sm transition-all inline-flex items-center gap-1.5">
+            <svg class="w-5 h-5 text-[#303030] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <use href="#polaris-icon-check" />
+            </svg>
+            <span>Tout activer</span>
           </button>
           <button type="button" onclick="setAllCategories(false)"
-            class="text-xs font-bold text-gray-600 hover:text-gray-800 bg-white border border-gray-200 hover:bg-gray-100 px-3 py-1.5 rounded-lg shadow-sm transition-all">
-            ❌ Tout désactiver
+            class="text-xs font-bold text-gray-600 hover:text-gray-800 bg-white border border-gray-200 hover:bg-gray-100 px-3 py-1.5 rounded-lg shadow-sm transition-all inline-flex items-center gap-1.5">
+            <svg class="w-5 h-5 text-[#303030] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <use href="#polaris-icon-x" />
+            </svg>
+            <span>Tout désactiver</span>
           </button>
         </div>
         <p id="cat-status-preview" class="text-xs font-semibold text-emerald-700">
@@ -618,6 +702,7 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="text-left text-gray-500 border-b border-gray-100">
+              <th class="py-2 pr-4">ID Commande</th>
               <th class="py-2 pr-4">Date</th>
               <th class="py-2 pr-4">Client</th>
               <th class="py-2 pr-4">Téléphone</th>
@@ -717,6 +802,76 @@
           Enregistrer les Paramètres
         </button>
         <p id="settings-msg" class="text-sm mt-2"></p>
+      </div>
+
+      <!-- Pubs Google & Article du Mois -->
+      <div class="bg-white rounded-2xl p-4 md:p-6 shadow-md space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="font-bold text-lg text-gray-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-[#303030] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <use href="#polaris-icon-zap" />
+            </svg>
+            <span>Pubs Google (Haut de page) &amp; Article du mois</span>
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Google Ads -->
+          <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-gray-900">Espace Google Ads (tout en haut)</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="set-google-ads-enabled" checked class="sr-only peer">
+                <div
+                  class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff6469]">
+                </div>
+              </label>
+            </div>
+            <div>
+              <label for="set-google-ads-client" class="block text-xs font-semibold text-gray-600 mb-1">ID Éditeur AdSense (ca-pub-...)</label>
+              <input id="set-google-ads-client" type="text" placeholder="ca-pub-0000000000000000"
+                class="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+            <div>
+              <label for="set-google-ads-slot" class="block text-xs font-semibold text-gray-600 mb-1">ID Emplacement (data-ad-slot)</label>
+              <input id="set-google-ads-slot" type="text" placeholder="1234567890"
+                class="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+          </div>
+
+          <!-- Article du mois -->
+          <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100 space-y-3">
+            <span class="block text-sm font-bold text-gray-900">Article du mois</span>
+            <div>
+              <label for="set-featured-product" class="block text-xs font-semibold text-gray-600 mb-1">Produit mis en avant</label>
+              <select id="set-featured-product"
+                class="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
+                <option value="">Automatique (premier produit en stock)</option>
+              </select>
+            </div>
+            <div>
+              <label for="set-featured-title" class="block text-xs font-semibold text-gray-600 mb-1">Badge / Titre</label>
+              <input id="set-featured-title" type="text" placeholder="Article du mois" value="Article du mois"
+                class="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+            <div>
+              <label for="set-featured-subtitle" class="block text-xs font-semibold text-gray-600 mb-1">Sous-titre</label>
+              <input id="set-featured-subtitle" type="text" placeholder="Sélection exclusive du moment" value="Sélection exclusive du moment"
+                class="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+          </div>
+        </div>
+
+        <button onclick="savePromoAndFeaturedSettings()"
+          class="bg-[#ff6469] hover:bg-[#e05257] text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition-all inline-flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <use href="#polaris-icon-save" />
+          </svg>
+          <span>Enregistrer Pubs &amp; Article du mois</span>
+        </button>
+        <p id="promo-settings-msg" class="text-sm mt-1"></p>
       </div>
 
       <!-- Test Envoi Code Mail -->
@@ -1106,6 +1261,7 @@
             currentProducts = data.products;
             localStorage.setItem('belrose_products', JSON.stringify(currentProducts));
             renderAdminProducts();
+            populateFeaturedProductSelect();
             if (forceRefresh) {
               showToast('Catalogue actualisé avec succès depuis la base de données !');
             }
@@ -1126,6 +1282,23 @@
         localStorage.setItem('belrose_products', JSON.stringify(currentProducts));
       }
       renderAdminProducts();
+      populateFeaturedProductSelect();
+    }
+
+    let selectedFeaturedProductId = '';
+
+    function populateFeaturedProductSelect() {
+      const sel = document.getElementById('set-featured-product');
+      if (!sel) return;
+      const currentVal = selectedFeaturedProductId || sel.value || '';
+      const options = ['<option value="">Automatique (premier produit en stock)</option>'];
+      (currentProducts || []).forEach(p => {
+        options.push(`<option value="${p.id}">${p.name} (${Number(p.price).toLocaleString('fr-FR')} FCFA)</option>`);
+      });
+      sel.innerHTML = options.join('');
+      if (currentVal) {
+        sel.value = currentVal;
+      }
     }
 
     function renderAdminProducts() {
@@ -1497,6 +1670,7 @@
       persistProducts(productData);
       closeProductModal();
       renderAdminProducts();
+      populateFeaturedProductSelect();
     }
 
     function deleteProduct(id) {
@@ -1563,6 +1737,7 @@
 
         tbody.innerHTML = orders.map(o => `
           <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="py-3 pr-4 font-mono text-xs font-bold text-gray-900">#${o.id ?? '-'}</td>
             <td class="py-3 pr-4 text-xs text-gray-500">${new Date(o.created_at).toLocaleString('fr-FR')}</td>
             <td class="py-3 pr-4 font-bold text-gray-900">${o.client_name}</td>
             <td class="py-3 pr-4 text-gray-700">${o.client_phone}</td>
@@ -1900,6 +2075,19 @@
               updateCategoryTogglesUI(s.activeCategories);
               localStorage.setItem('belrose_active_categories', JSON.stringify(s.activeCategories));
             }
+            const adsToggle = document.getElementById('set-google-ads-enabled');
+            if (adsToggle) adsToggle.checked = s.googleAdsEnabled !== undefined ? Boolean(s.googleAdsEnabled) : true;
+            const adsClient = document.getElementById('set-google-ads-client');
+            if (adsClient) adsClient.value = s.googleAdsClientId || '';
+            const adsSlot = document.getElementById('set-google-ads-slot');
+            if (adsSlot) adsSlot.value = s.googleAdsSlotId || '';
+
+            selectedFeaturedProductId = s.featuredProductId || '';
+            populateFeaturedProductSelect();
+            const featTitle = document.getElementById('set-featured-title');
+            if (featTitle) featTitle.value = s.featuredTitle || 'Article du mois';
+            const featSub = document.getElementById('set-featured-subtitle');
+            if (featSub) featSub.value = s.featuredSubtitle || 'Sélection exclusive du moment';
           }
         }
       } catch (err) {
@@ -1979,6 +2167,43 @@
         console.error('Erreur saveCategoriesDisplay :', err);
         showToast('❌ Erreur : ' + err.message);
         if (btn) btn.innerHTML = originalHtml;
+      }
+    }
+
+    async function savePromoAndFeaturedSettings() {
+      const googleAdsEnabled = Boolean(document.getElementById('set-google-ads-enabled')?.checked);
+      const googleAdsClientId = (document.getElementById('set-google-ads-client')?.value || '').trim();
+      const googleAdsSlotId = (document.getElementById('set-google-ads-slot')?.value || '').trim();
+      const featuredProductId = (document.getElementById('set-featured-product')?.value || '').trim();
+      const featuredTitle = (document.getElementById('set-featured-title')?.value || '').trim() || 'Article du mois';
+      const featuredSubtitle = (document.getElementById('set-featured-subtitle')?.value || '').trim() || 'Sélection exclusive du moment';
+      const msgEl = document.getElementById('promo-settings-msg');
+
+      selectedFeaturedProductId = featuredProductId;
+
+      try {
+        const res = await fetch('/api/admin/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            googleAdsEnabled,
+            googleAdsClientId,
+            googleAdsSlotId,
+            featuredProductId,
+            featuredTitle,
+            featuredSubtitle
+          })
+        });
+        if (res.ok) {
+          setIconMessage(msgEl, 'check', 'Pubs Google et Article du mois enregistrés !');
+          msgEl.className = 'text-sm mt-1 text-green-700 font-bold';
+        } else {
+          setIconMessage(msgEl, 'x', 'Erreur lors de la sauvegarde.');
+          msgEl.className = 'text-sm mt-1 text-red-600 font-semibold';
+        }
+      } catch (err) {
+        setIconMessage(msgEl, 'x', 'Erreur réseau lors de la sauvegarde.');
+        msgEl.className = 'text-sm mt-1 text-red-600 font-semibold';
       }
     }
 

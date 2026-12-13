@@ -87,22 +87,28 @@
             body {
                 display: grid;
                 grid-template-columns: 1fr 360px;
-                grid-template-rows: auto 1fr;
+                grid-template-rows: auto auto 1fr;
                 min-height: 100vh;
+            }
+
+            #google-ads-top {
+                grid-column: 1 / -1;
+                grid-row: 1;
             }
 
             header {
                 grid-column: 1 / -1;
+                grid-row: 2;
             }
 
             .main-wrapper {
                 grid-column: 1;
-                grid-row: 2;
+                grid-row: 3;
             }
 
             #order-panel-wrapper {
                 grid-column: 2;
-                grid-row: 2;
+                grid-row: 3;
             }
 
             #order-panel-fixed {
@@ -115,6 +121,23 @@
 </head>
 
 <body class="min-h-screen">
+
+    <!-- ESPACE PUBLICITAIRE GOOGLE ADS (TOUT EN HAUT) -->
+    <section id="google-ads-top" aria-label="Espace publicitaire Google Ads"
+        class="w-full bg-white border-b border-gray-200 px-4 py-2.5">
+        <div class="max-w-5xl mx-auto flex flex-col items-center justify-center">
+            <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 mb-1">
+                Annonce · Google Ads
+            </span>
+            <div id="google-ads-slot"
+                class="w-full max-w-[728px] min-h-[64px] sm:min-h-[90px] rounded-xl border border-dashed border-gray-300 bg-gray-50/80 flex items-center justify-center px-4 py-2 text-center">
+                <div class="flex items-center gap-2 text-xs text-gray-500">
+                    <i data-lucide="megaphone" stroke-width="1.65" class="w-4 h-4 text-gray-400 shrink-0"></i>
+                    <span>Espace publicitaire Google Ads (728 × 90 / Responsive)</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- EN-TÊTE / BANNIÈRE HERO -->
     <header
@@ -134,6 +157,9 @@
 
     <!-- CONTENU PRINCIPAL & CATALOGUE -->
     <div class="main-wrapper p-4 md:p-8">
+        <!-- ESPACE ARTICLE DU MOIS -->
+        <section id="article-of-month-section" class="mb-8 hidden"></section>
+
         <nav class="flex gap-3 mb-8 overflow-x-auto pb-2" id="category-tabs">
             <button class="category-tab active px-6 py-2.5 rounded-full text-sm font-semibold" data-cat="caps"
                 onclick="switchCategory('caps', event)">Casquettes</button>
@@ -186,11 +212,11 @@
     <!-- BOUTON WHATSAPP FLOTTANT -->
     <a id="whatsapp-float-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="openWhatsAppChat(event)"
         class="fixed bottom-6 left-6 z-50 flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold px-4 py-3 rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-white" viewBox="0 0 24 24">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.45L3 20.5l1.55-5.4A8.5 8.5 0 1 1 21 11.5z" />
             <path
-                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
-            <path
-                d="M12 0C5.373 0 0 5.373 0 12c0 2.117.553 4.103 1.52 5.833L.057 23.428l5.77-1.513A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.214-3.724.976.993-3.635-.235-.374A9.818 9.818 0 1112 21.818z" />
+                d="M9.5 9.25c.25-.45.65-.5 1-.15l.9.9c.25.25.25.65 0 .9l-.45.45a5.5 5.5 0 0 0 2.15 2.15l.45-.45c.25-.25.65-.25.9 0l.9.9c.35.35.3.75-.15 1a2.1 2.1 0 0 1-2.25-.2 8.2 8.2 0 0 1-3.65-3.65 2.1 2.1 0 0 1-.2-2.25z" />
         </svg>
         <span>WhatsApp</span>
     </a>
@@ -285,7 +311,7 @@
                          Épuisé
                        </button>`
                     : `<button onclick="addToCart('${item.id}')" class="bg-[#ff6469] hover:bg-[#e05257] text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1 transition-all active:scale-95 shadow-md">
-                         <i data-lucide="plus" class="w-4 h-4"></i> Ajouter
+                         <i data-lucide="plus" stroke-width="1.65" class="w-4 h-4 shrink-0"></i> Ajouter
                        </button>`;
 
                 grid.insertAdjacentHTML('beforeend', `
@@ -374,8 +400,8 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-sm">${itemTotal.toLocaleString('fr-FR')} FCFA</span>
-                            <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <button onclick="removeFromCart(${index})" aria-label="Retirer l'article" class="text-red-500 hover:text-red-700 inline-flex items-center justify-center">
+                                <i data-lucide="trash-2" stroke-width="1.65" class="w-4 h-4 shrink-0"></i>
                             </button>
                         </div>
                     </div>
@@ -436,7 +462,8 @@
                 const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
-                    showToast('Commande envoyée ! Nous vous contactons rapidement au ' + phone + '.');
+                    const orderId = data && data.order && data.order.id ? ` #${data.order.id}` : '';
+                    showToast(`Commande${orderId} envoyée ! Nous vous contactons rapidement au ${phone}.`);
                     cart = [];
                     updateCartUI();
                     document.getElementById('client-name').value = '';
@@ -482,6 +509,7 @@
                             grouped[p.category].push(p);
                         });
                         products = grouped;
+                        renderArticleOfMonth();
                         renderCategoryTabs();
                     }
                 }
@@ -490,7 +518,133 @@
             }
         }
 
+        let storeFeaturedConfig = {
+            featuredProductId: '',
+            featuredTitle: 'Article du mois',
+            featuredSubtitle: 'Sélection exclusive du moment',
+        };
+
+        function getAllProductsFlat() {
+            const list = [];
+            for (const cat in products) {
+                if (Array.isArray(products[cat])) {
+                    list.push(...products[cat]);
+                }
+            }
+            return list;
+        }
+
+        function renderGoogleAdsSpace(settings) {
+            const container = document.getElementById('google-ads-top');
+            const slotEl = document.getElementById('google-ads-slot');
+            if (!container || !slotEl) return;
+
+            const enabled = settings.googleAdsEnabled !== undefined ? Boolean(settings.googleAdsEnabled) : true;
+            if (!enabled) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+
+            const clientId = (settings.googleAdsClientId || '').trim();
+            const slotId = (settings.googleAdsSlotId || '').trim();
+
+            if (clientId && slotId) {
+                if (!document.querySelector('script[data-belrose-adsense]')) {
+                    const script = document.createElement('script');
+                    script.async = true;
+                    script.crossOrigin = 'anonymous';
+                    script.setAttribute('data-belrose-adsense', '1');
+                    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
+                    document.head.appendChild(script);
+                }
+                slotEl.className = 'w-full max-w-[728px] min-h-[64px] sm:min-h-[90px] flex items-center justify-center overflow-hidden';
+                slotEl.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${clientId}" data-ad-slot="${slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+                try {
+                    (window.adsbygoogle = window.adsbygoogle || []).push({});
+                } catch (_) {}
+            } else {
+                slotEl.className = 'w-full max-w-[728px] min-h-[64px] sm:min-h-[90px] rounded-xl border border-dashed border-gray-300 bg-gray-50/80 flex items-center justify-center px-4 py-2 text-center';
+                slotEl.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                        <i data-lucide="megaphone" stroke-width="1.65" class="w-4 h-4 text-gray-400 shrink-0"></i>
+                        <span>Espace publicitaire Google Ads (728 × 90 / Responsive)</span>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function renderArticleOfMonth() {
+            const section = document.getElementById('article-of-month-section');
+            if (!section) return;
+
+            const all = getAllProductsFlat();
+            if (all.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            let featured = null;
+            if (storeFeaturedConfig.featuredProductId) {
+                featured = all.find(p => String(p.id) === String(storeFeaturedConfig.featuredProductId));
+            }
+            if (!featured) {
+                featured = all.find(p => Number(p.stock || 0) > 0) || all[0];
+            }
+            if (!featured) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            const stock = featured.stock !== undefined ? Number(featured.stock) : Infinity;
+            const isOutOfStock = stock === 0;
+            const catConfig = ALL_CATEGORIES_CONFIG.find(c => c.key === featured.category);
+            const catLabel = catConfig ? catConfig.label : featured.category;
+            const title = storeFeaturedConfig.featuredTitle || 'Article du mois';
+            const subtitle = storeFeaturedConfig.featuredSubtitle || 'Sélection exclusive du moment';
+
+            section.classList.remove('hidden');
+            section.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100 grid grid-cols-1 md:grid-cols-12">
+                    <div class="md:col-span-5 bg-[#FAF9F6] p-6 flex items-center justify-center relative min-h-[220px]">
+                        <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-900 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                            <i data-lucide="award" stroke-width="1.65" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>${title}</span>
+                        </span>
+                        <img src="${featured.img}" alt="${featured.name}"
+                            class="max-h-52 object-contain drop-shadow ${isOutOfStock ? 'opacity-60' : ''}">
+                    </div>
+                    <div class="md:col-span-7 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">${subtitle}</span>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">${catLabel}</span>
+                            </div>
+                            <h2 class="font-display text-2xl md:text-3xl font-bold text-gray-900">${featured.name}</h2>
+                            <p class="text-sm text-gray-600 mt-2 leading-relaxed">${featured.desc || ''}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-4 mt-6 pt-4 border-t border-gray-100">
+                            <div>
+                                <span class="block text-xs text-gray-400">Prix spécial boutique</span>
+                                <span class="font-bold text-2xl text-gray-900">${Number(featured.price).toLocaleString('fr-FR')} FCFA</span>
+                            </div>
+                            ${isOutOfStock
+                                ? `<button disabled class="bg-gray-200 text-gray-400 font-bold px-5 py-2.5 rounded-xl text-sm cursor-not-allowed">Épuisé</button>`
+                                : `<button onclick="addToCart('${featured.id}')" class="bg-[#ff6469] hover:bg-[#e05257] text-white font-bold px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 transition-all active:scale-95 shadow-md">
+                                     <i data-lucide="shopping-bag" stroke-width="1.65" class="w-4 h-4 shrink-0"></i>
+                                     <span>Ajouter au panier</span>
+                                   </button>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+        }
+
         // Execution initiale
+        renderArticleOfMonth();
         renderCategoryTabs();
         fetchRealTimeProducts();
 
@@ -560,7 +714,23 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.settings) {
-                        const { bannerUrl, storeName, primaryColor, secondaryColor, activeCategories } = data.settings;
+                        const {
+                            bannerUrl,
+                            storeName,
+                            primaryColor,
+                            secondaryColor,
+                            activeCategories,
+                            featuredProductId,
+                            featuredTitle,
+                            featuredSubtitle
+                        } = data.settings;
+                        renderGoogleAdsSpace(data.settings);
+                        storeFeaturedConfig = {
+                            featuredProductId: featuredProductId || '',
+                            featuredTitle: featuredTitle || 'Article du mois',
+                            featuredSubtitle: featuredSubtitle || 'Sélection exclusive du moment',
+                        };
+                        renderArticleOfMonth();
                         if (bannerUrl && bannerImg) {
                             bannerImg.src = bannerUrl;
                             localStorage.setItem('belrose_site_banner', bannerUrl);
