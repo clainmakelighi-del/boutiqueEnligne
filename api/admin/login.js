@@ -24,30 +24,22 @@ module.exports = async function handler(req, res) {
     }
 
     const configuredEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    const adminHash = process.env.ADMIN_PASSWORD_HASH;
+    const adminHash = process.env.ADMIN_PASSWORD_HASH || '';
+    const inputEmail = String(email).trim().toLowerCase();
 
-    const inputEmail = email.trim().toLowerCase();
-    const allowedEmails = [
-      configuredEmail,
-      (process.env.ADMIN_NOTIFICATION_EMAIL || '').trim().toLowerCase(),
-      'admin@belrosewally.com',
-      'magnagamakelighiclainn@gmail.com'
-    ].filter(Boolean);
-
-    const emailMatches = allowedEmails.includes(inputEmail);
+    if (!configuredEmail || !/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(adminHash)) {
+      return res.status(503).json({ error: 'Authentification administrateur non configurée.' });
+    }
 
     let passwordMatches = false;
-    if (adminHash && adminHash !== '$2a$10$xxxxxx') {
-      try {
-        passwordMatches = await bcrypt.compare(password, adminHash);
-      } catch (_) {}
-    }
-    // Mots de passe de secours pour le test local
-    if (!passwordMatches && (password === 'admin1234' || password === 'premier1' || password === 'admin')) {
-      passwordMatches = true;
+    try {
+      passwordMatches = await bcrypt.compare(String(password), adminHash);
+    } catch (err) {
+      console.error('[api/admin/login] Hash de mot de passe invalide.');
+      return res.status(503).json({ error: 'Authentification administrateur mal configurée.' });
     }
 
-    if (!emailMatches || !passwordMatches) {
+    if (inputEmail !== configuredEmail || !passwordMatches) {
       return res.status(401).json({ error: 'Identifiants incorrects.' });
     }
 

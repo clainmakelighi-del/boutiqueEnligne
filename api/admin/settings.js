@@ -6,10 +6,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { supabase, isDatabaseConnected } = require('../../models/db');
 const { verifyAdminRequest } = require('../../lib/auth');
-
-const DB_FILE = path.join(__dirname, '../../data/db.json');
-const ASSETS_DIR = path.join(__dirname, '../../public/assets');
+const LEGACY_DB_FILE = path.join(__dirname, '../../data/db.json');
 
 const DEFAULT_SETTINGS = {
   storeName: 'BELROSE WALLY',
@@ -29,51 +28,53 @@ const DEFAULT_SETTINGS = {
   featuredSubtitle: 'Sélection exclusive du moment'
 };
 
-function getSettings() {
-  try {
-    if (fs.existsSync(DB_FILE)) {
-      const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-      if (data && data.settings) {
-        return { ...DEFAULT_SETTINGS, ...data.settings };
-      }
+async function getSettings() {
+  const { data, error } = await supabase
+    .from('site_settings')
+    .select('*')
+    .eq('id', 'store');
+  if (error) throw new Error('Impossible de récupérer les paramètres du site.');
+  let stored = data && data[0] && data[0].settings;
+  if (!stored && !isDatabaseConnected) {
+    try {
+      const legacy = JSON.parse(fs.readFileSync(LEGACY_DB_FILE, 'utf-8'));
+      stored = legacy.settings;
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.warn('[settings] Lecture de l’ancienne configuration impossible :', err.message);
     }
-  } catch (err) {
-    console.warn('[settings] Erreur lecture settings :', err.message);
   }
-  return { ...DEFAULT_SETTINGS };
+  return { ...DEFAULT_SETTINGS, ...(stored || {}) };
 }
 
-function saveSettingsToDb(settings) {
-  try {
-    const dataDir = path.dirname(DB_FILE);
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-    let db = {};
-    if (fs.existsSync(DB_FILE)) {
-      try {
-        db = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-      } catch (_) {
-        db = {};
-      }
-    }
-    db.settings = settings;
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('[settings] Erreur écriture db.json :', err.message);
-  }
+async function saveSettingsToDb(settings) {
+  const { error } = await supabase.from('site_settings').upsert({
+    id: 'store',
+    settings,
+    updated_at: new Date().toISOString()
+  });
+  if (error) throw new Error('Impossible de sauvegarder les paramètres du site.');
 }
 
 module.exports = async function handler(req, res) {
   // GET : Accès public ou admin pour charger les paramètres de la boutique
   if (req.method === 'GET') {
-    const admin = verifyAdminRequest(req);
-    const settings = getSettings();
-    return res.status(200).json({
-      success: true,
-      settings,
-      adminEmail: admin ? admin.email : undefined
-    });
+    try {
+      const admin = verifyAdminRequest(req);
+      const settings = await getSettings();
+      return res.status(200).json({
+        success: true,
+        settings,
+        adminEmail: admin ? admin.email : undefined
+      });
+    } catch (err) {
+      console.error('[settings-get] Erreur :', err);
+      return res.status(503).json({ error: 'Impossible de charger les paramètres du site.' });
+    }
+  }
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).json({ error: 'Méthode non autorisée.' });
   }
 
   // POST : Nécessite l'authentification admin
@@ -84,7 +85,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'POST') {
     try {
-      const current = getSettings();
+      const current = await getSettings();
       const {
         storeName,
         city,
@@ -105,23 +106,18 @@ module.exports = async function handler(req, res) {
 
       let finalBannerUrl = bannerUrl || current.bannerUrl;
 
-      // Traitement et sauvegarde du fichier image si envoyé en base64
+      // Persister l'image avec les paramètres évite de dépendre du système de fichiers éphémère.
       if (bannerBase64 && typeof bannerBase64 === 'string') {
-        const matches = bannerBase64.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+        const matches = bannerBase64.match(/^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
         if (matches) {
-          const rawExt = matches[1].toLowerCase();
-          const ext = rawExt === 'jpeg' ? 'jpg' : rawExt === 'svg+xml' ? 'svg' : rawExt;
-          const buffer = Buffer.from(matches[2], 'base64');
-          if (!fs.existsSync(ASSETS_DIR)) {
-            fs.mkdirSync(ASSETS_DIR, { recursive: true });
+          if (matches[2].length > 2800000) {
+            return res.status(413).json({ error: 'La bannière dépasse la taille maximale autorisée de 2 Mo.' });
           }
-          const filename = `site-banner.${ext}`;
-          const dest = path.join(ASSETS_DIR, filename);
-          fs.writeFileSync(dest, buffer);
-          finalBannerUrl = `assets/${filename}?v=${Date.now()}`;
-          console.log(`[settings] Nouvelle photo de bannière enregistrée : ${dest}`);
+          finalBannerUrl = bannerBase64;
         } else if (bannerBase64.startsWith('assets/') || bannerBase64.startsWith('http')) {
           finalBannerUrl = bannerBase64;
+        } else {
+          return res.status(400).json({ error: 'Format d’image de bannière invalide.' });
         }
       }
 
@@ -144,7 +140,7 @@ module.exports = async function handler(req, res) {
         featuredSubtitle: featuredSubtitle !== undefined ? String(featuredSubtitle).trim() : (current.featuredSubtitle || 'Sélection exclusive du moment')
       };
 
-      saveSettingsToDb(updated);
+      await saveSettingsToDb(updated);
 
       return res.status(200).json({
         success: true,
@@ -157,6 +153,5 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  res.setHeader('Allow', 'GET, POST');
   return res.status(405).json({ error: 'Méthode non autorisée.' });
 };

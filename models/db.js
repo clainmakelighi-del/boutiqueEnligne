@@ -1,12 +1,49 @@
 // models/db.js
 // -----------------------------------------------------------------------------
-// Connexion hybride : Supabase en production (si configuré)
-// OU Base de données locale persistée dans data/db.json en local / mode hors-ligne.
+// Firestore en priorité, avec compatibilité Supabase et stockage local de secours.
 // -----------------------------------------------------------------------------
 
 const fs = require('fs');
 const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
+const { createFirestoreAdapter } = require('./firestore-adapter');
+
+const firebaseConfigPresent = Boolean(
+  process.env.FIREBASE_SERVICE_ACCOUNT ||
+  process.env.FIREBASE_PROJECT_ID ||
+  process.env.FIREBASE_CLIENT_EMAIL ||
+  process.env.FIREBASE_PRIVATE_KEY
+);
+let firestore;
+let isFirebaseConnected = false;
+
+if (firebaseConfigPresent) {
+  try {
+    let serviceAccount;
+    if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+      serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    } else {
+      serviceAccount = {
+        project_id: process.env.FIREBASE_PROJECT_ID,
+        client_email: process.env.FIREBASE_CLIENT_EMAIL,
+        private_key: process.env.FIREBASE_PRIVATE_KEY && process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n')
+      };
+    }
+    if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
+      throw new Error('FIREBASE_SERVICE_ACCOUNT ou les trois variables FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL et FIREBASE_PRIVATE_KEY sont requises.');
+    }
+
+    const admin = require('firebase-admin');
+    const app = admin.apps.length
+      ? admin.app()
+      : admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+    firestore = admin.firestore(app);
+    isFirebaseConnected = true;
+    console.log('[models/db.js] Connecté à Firebase Firestore.');
+  } catch (err) {
+    throw new Error(`[models/db.js] Configuration Firebase invalide : ${err.message}`);
+  }
+}
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -19,12 +56,16 @@ const isSupabaseConfigured = Boolean(
 );
 
 let supabase;
+let isSupabaseConnected = false;
 
-if (isSupabaseConfigured) {
+if (firestore) {
+  supabase = createFirestoreAdapter(firestore);
+} else if (isSupabaseConfigured) {
   try {
     supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
       auth: { persistSession: false },
     });
+    isSupabaseConnected = true;
     console.log('[models/db.js] Connecté à Supabase Cloud.');
   } catch (err) {
     console.warn('[models/db.js] Échec connexion Supabase, bascule en local :', err.message);
@@ -128,7 +169,7 @@ if (!supabase) {
     }
   }
 
-  // Émulateur Supabase avec support des opérations SQL habituelles
+  // Adaptateur local compatible avec les appels de données existants.
   supabase = {
     from(tableName) {
       let db = loadLocalDb();
@@ -138,6 +179,7 @@ if (!supabase) {
       let isSingle = false;
       let lastInserted = null;
       let totalCount = currentRows.length;
+      let pendingUpdate = null;
 
       const builder = {
         select(cols = '*', opts = {}) {
@@ -161,7 +203,25 @@ if (!supabase) {
           return builder;
         },
         eq(field, value) {
-          currentRows = currentRows.filter(r => String(r[field]) === String(value));
+          if (pendingUpdate) {
+            const updatedRows = [];
+            db[tableName] = db[tableName].map(row => {
+              if (String(row[field]) !== String(value)) return row;
+              const updated = { ...row, ...pendingUpdate };
+              updatedRows.push(updated);
+              return updated;
+            });
+            if (updatedRows.length > 0) saveLocalDb(db);
+            currentRows = updatedRows;
+            lastInserted = updatedRows.length === 1 ? updatedRows[0] : null;
+            pendingUpdate = null;
+          } else {
+            currentRows = currentRows.filter(r => String(r[field]) === String(value));
+          }
+          return builder;
+        },
+        update(data) {
+          pendingUpdate = data;
           return builder;
         },
         insert(data) {
@@ -228,4 +288,9 @@ if (!supabase) {
   };
 }
 
-module.exports = { supabase };
+module.exports = {
+  supabase,
+  isSupabaseConnected,
+  isFirebaseConnected,
+  isDatabaseConnected: isSupabaseConnected || isFirebaseConnected
+};

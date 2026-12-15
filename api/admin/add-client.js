@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
       .single();
 
     if (error) {
-      console.error('[api/admin/add-client] Erreur Supabase :', error);
+      console.error('[api/admin/add-client] Erreur de base de données :', error);
       return res.status(500).json({ error: "Impossible d'enregistrer le client." });
     }
 

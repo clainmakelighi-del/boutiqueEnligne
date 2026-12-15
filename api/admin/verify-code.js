@@ -1,10 +1,9 @@
 // api/admin/verify-code.js
 // -----------------------------------------------------------------------------
 // POST /api/admin/verify-code
-// Valide le code OTP et finalise l'inscription ou la mise à jour admin.
+// Valide le code OTP et ouvre une session administrateur.
 // -----------------------------------------------------------------------------
 
-const bcrypt = require('bcryptjs');
 const { verifyOtp } = require('../../lib/otp');
 const { signAdminToken, buildAuthCookie } = require('../../lib/auth');
 
@@ -15,35 +14,26 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { email, code, password } = req.body || {};
+    const { email, code } = req.body || {};
+    const configuredEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
-    if (!email || !code || !password) {
-      return res.status(400).json({ error: 'E-mail, code et mot de passe sont requis.' });
+    if (!configuredEmail) {
+      return res.status(503).json({ error: 'E-mail administrateur non configuré.' });
+    }
+    if (normalizedEmail !== configuredEmail || !/^\d{6}$/.test(String(code || '').trim())) {
+      return res.status(400).json({ error: 'Adresse e-mail ou code invalide.' });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 6 caractères.' });
-    }
-
-    // Vérification du code OTP
-    const otpResult = verifyOtp(email, code);
+    const otpResult = await verifyOtp(normalizedEmail, code, 'admin-login');
     if (!otpResult.valid) {
       return res.status(400).json({ error: otpResult.message });
     }
 
-    // Hachage du mot de passe pour confirmation
-    const hashedPassword = await bcrypt.hash(password, 10);
-    console.log(`[verify-code] Validation réussie pour ${email}. Nouveau hash: ${hashedPassword}`);
-
-    // Connexion automatique après inscription / réinitialisation
-    const token = signAdminToken({ role: 'admin', email: email.trim().toLowerCase() });
+    const token = signAdminToken({ role: 'admin', email: normalizedEmail });
     res.setHeader('Set-Cookie', buildAuthCookie(token));
 
-    return res.status(200).json({
-      success: true,
-      message: 'Compte Admin validé et connecté avec succès !',
-      hash: hashedPassword
-    });
+    return res.status(200).json({ success: true, message: 'Connexion administrateur réussie.' });
   } catch (err) {
     console.error('[verify-code] Erreur :', err);
     return res.status(500).json({ error: 'Erreur lors de la vérification.' });

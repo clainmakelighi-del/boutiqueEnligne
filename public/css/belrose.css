@@ -20,15 +20,18 @@ body {
 }
 
 .br-icon {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 18px;
+  height: 18px;
   stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: currentColor;
   flex-shrink: 0;
 }
 
 .br-icon-lg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 20px;
+  height: 20px;
 }
 
 button:focus-visible,

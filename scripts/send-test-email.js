@@ -1,7 +1,7 @@
-// scripts/test-email.js
+// scripts/send-test-email.js
 // -----------------------------------------------------------------------------
 // Script pour tester la configuration SMTP Gmail.
-// Usage : node scripts/test-email.js <votre_email_destinataire>
+// Usage : node scripts/send-test-email.js <votre_email_destinataire>
 // -----------------------------------------------------------------------------
 
 require('dotenv').config();
@@ -11,7 +11,7 @@ const toEmail = process.argv[2] || process.env.MAIL_USERNAME;
 
 if (!toEmail || toEmail.includes('votre_email')) {
   console.error('❌ Veuillez spécifier une adresse email valide.');
-  console.log('Usage : node scripts/test-email.js exemple@gmail.com');
+  console.log('Usage : node scripts/send-test-email.js exemple@gmail.com');
   process.exit(1);
 }
 

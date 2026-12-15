@@ -19,6 +19,7 @@ const DEFAULT_PRODUCTS = [
   { id: 'p1', category: 'parfums', name: 'Parfum Belrose Eau De Parfum', desc: 'Senteur florale et envoûtante 100ml', price: 35000, stock: 15, alertThreshold: 3, img: 'assets/parfuns 3.png' },
   { id: 'p2', category: 'parfums', name: 'Parfum Belrose Collection', desc: 'Senteur raffinée pour les occasions spéciales', price: 40000, stock: 10, alertThreshold: 3, img: 'assets/parfuns.png' }
 ];
+DEFAULT_PRODUCTS.forEach(product => { product.is_active = true; });
 
 module.exports = async function handler(req, res) {
   const { method } = req;
@@ -26,15 +27,20 @@ module.exports = async function handler(req, res) {
   // GET : Public - Consultation des produits
   if (method === 'GET') {
     try {
+      const admin = verifyAdminRequest(req);
       const { data, error } = await supabase
         .from('products')
         .select('*')
         .order('created_at', { ascending: true });
 
       if (!error && data && data.length > 0) {
-        return res.status(200).json({ success: true, products: data });
+        const visibleProducts = admin ? data : data.filter(product => product.is_active !== false);
+        return res.status(200).json({ success: true, products: visibleProducts });
       }
-      return res.status(200).json({ success: true, products: DEFAULT_PRODUCTS });
+      return res.status(200).json({
+        success: true,
+        products: DEFAULT_PRODUCTS.filter(product => admin || product.is_active !== false)
+      });
     } catch (err) {
       console.warn('[api/products] Erreur GET :', err.message);
       return res.status(200).json({ success: true, products: DEFAULT_PRODUCTS });
@@ -50,11 +56,16 @@ module.exports = async function handler(req, res) {
   if (method === 'POST') {
     try {
       const body = req.body || {};
+      if (body.is_active !== undefined && typeof body.is_active !== 'boolean') {
+        return res.status(400).json({ error: 'Le statut de publication doit être booléen.' });
+      }
 
       // Cas 1 : Sauvegarde en lot (tableau de produits)
       if (Array.isArray(body.products)) {
-        await supabase.from('products').upsert(body.products);
-        const { data: updatedList } = await supabase.from('products').select('*');
+        const { error: saveError } = await supabase.from('products').upsert(body.products);
+        if (saveError) throw saveError;
+        const { data: updatedList, error: listError } = await supabase.from('products').select('*');
+        if (listError) throw listError;
         return res.status(200).json({
           success: true,
           message: `${body.products.length} produits enregistrés avec succès.`,
@@ -63,17 +74,24 @@ module.exports = async function handler(req, res) {
       }
 
       // Cas 2 : Modification rapide du stock uniquement { id, stock }
-      if (body.id && body.stock !== undefined && !body.name) {
-        const { data: existingList } = await supabase.from('products').select('*');
+      if (body.id && !body.name && (body.stock !== undefined || body.is_active !== undefined)) {
+        if (body.stock !== undefined && (!Number.isSafeInteger(Number(body.stock)) || Number(body.stock) < 0)) {
+          return res.status(400).json({ error: 'Le stock doit être un entier positif ou nul.' });
+        }
+        const { data: existingList, error: readError } = await supabase.from('products').select('*');
+        if (readError) throw readError;
         const existing = (existingList || []).find(p => String(p.id) === String(body.id));
         if (existing) {
           const updatedProduct = {
             ...existing,
-            stock: Math.max(0, parseInt(body.stock, 10) || 0),
+            ...(body.stock !== undefined && { stock: Number(body.stock) }),
+            ...(body.is_active !== undefined && { is_active: Boolean(body.is_active) }),
             updated_at: new Date().toISOString()
           };
-          await supabase.from('products').upsert(updatedProduct);
-          const { data: allProds } = await supabase.from('products').select('*');
+          const { error: saveError } = await supabase.from('products').upsert(updatedProduct);
+          if (saveError) throw saveError;
+          const { data: allProds, error: listError } = await supabase.from('products').select('*');
+          if (listError) throw listError;
           return res.status(200).json({
             success: true,
             message: `Stock de ${existing.name} mis à jour (${updatedProduct.stock}).`,
@@ -84,25 +102,33 @@ module.exports = async function handler(req, res) {
       }
 
       // Cas 3 : Ajout ou modification complète d'un produit
-      if (!body.name || body.price === undefined) {
-        return res.status(400).json({ error: 'Le nom et le prix du produit sont obligatoires.' });
+      const price = Number(body.price);
+      const stock = Number(body.stock);
+      const alertThreshold = Number(body.alertThreshold);
+      if (typeof body.name !== 'string' || !body.name.trim() || !Number.isSafeInteger(price) || price <= 0
+        || !Number.isSafeInteger(stock) || stock < 0
+        || (body.alertThreshold !== undefined && (!Number.isSafeInteger(alertThreshold) || alertThreshold < 0))) {
+        return res.status(400).json({ error: 'Nom, prix, stock et seuil d’alerte doivent être valides.' });
       }
 
       const id = body.id || ('prod_' + Date.now());
       const newProduct = {
         id: String(id),
         category: body.category || 'caps',
-        name: String(body.name).trim(),
+        name: body.name.trim(),
         desc: String(body.desc || '').trim(),
-        price: Number(body.price) || 0,
-        stock: Number(body.stock) >= 0 ? Number(body.stock) : 0,
-        alertThreshold: Number(body.alertThreshold) >= 0 ? Number(body.alertThreshold) : 3,
+        price,
+        stock,
+        alertThreshold: body.alertThreshold === undefined ? 3 : alertThreshold,
         img: body.img || 'assets/casquette (1).png',
+        is_active: body.is_active !== false,
         updated_at: new Date().toISOString()
       };
 
-      await supabase.from('products').upsert(newProduct);
-      const { data: allProds } = await supabase.from('products').select('*');
+      const { error: saveError } = await supabase.from('products').upsert(newProduct);
+      if (saveError) throw saveError;
+      const { data: allProds, error: listError } = await supabase.from('products').select('*');
+      if (listError) throw listError;
 
       return res.status(200).json({
         success: true,
@@ -123,8 +149,10 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'Identifiant du produit requis.' });
       }
 
-      await supabase.from('products').delete().eq('id', id);
-      const { data: allProds } = await supabase.from('products').select('*');
+      const { error: deleteError } = await supabase.from('products').delete().eq('id', id);
+      if (deleteError) throw deleteError;
+      const { data: allProds, error: listError } = await supabase.from('products').select('*');
+      if (listError) throw listError;
 
       return res.status(200).json({
         success: true,
@@ -141,3 +169,5 @@ module.exports = async function handler(req, res) {
   res.setHeader('Allow', 'GET, POST, DELETE');
   return res.status(405).json({ error: 'Méthode non autorisée.' });
 };
+
+module.exports.DEFAULT_PRODUCTS = DEFAULT_PRODUCTS;

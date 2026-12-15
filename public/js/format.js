@@ -46,7 +46,7 @@
   }
 
   function icon(name, extraClass) {
-    return '<i data-lucide="' + escapeHtml(name) + '" class="br-icon ' + (extraClass || '') + '"></i>';
+    return '<i data-lucide="' + escapeHtml(name) + '" class="br-icon ' + (extraClass || '') + '" stroke-width="1.75"></i>';
   }
 
   window.Belrose = {

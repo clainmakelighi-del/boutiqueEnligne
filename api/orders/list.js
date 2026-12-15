@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
       .range(from, to);
 
     if (error) {
-      console.error('[api/orders/list] Erreur Supabase :', error);
+      console.error('[api/orders/list] Erreur de base de données :', error);
       return res.status(500).json({ error: 'Impossible de récupérer les commandes.' });
     }
 

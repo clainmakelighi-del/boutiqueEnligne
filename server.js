@@ -28,15 +28,28 @@ const MIME_TYPES = {
 // Map des routes API vers leurs contrôleurs
 const API_ROUTES = {
   '/api/settings': './api/admin/settings.js',
+  '/api/categories': './api/categories.js',
   '/api/products': './api/products/index.js',
   '/api/orders/create': './api/orders/create.js',
+  '/api/orders/admin-create': './api/orders/admin-create.js',
   '/api/orders/list': './api/orders/list.js',
+  '/api/orders/update': './api/orders/update.js',
+  '/api/orders/delete': './api/orders/delete.js',
+  '/api/customer/send-code': './api/customer/send-code.js',
+  '/api/customer/verify-code': './api/customer/verify-code.js',
+  '/api/customer/orders': './api/customer/orders.js',
+  '/api/customer/logout': './api/customer/logout.js',
   '/api/admin/login': './api/admin/login.js',
   '/api/admin/logout': './api/admin/logout.js',
   '/api/admin/send-code': './api/admin/send-code.js',
   '/api/admin/verify-code': './api/admin/verify-code.js',
+  '/api/admin/test-email': './api/admin/test-email.js',
+  '/api/admin/assistant': './api/admin/assistant.js',
   '/api/admin/settings': './api/admin/settings.js',
+  '/api/admin/clients': './api/admin/clients.js',
   '/api/admin/add-client': './api/admin/add-client.js',
+  '/api/admin/update-client': './api/admin/update-client.js',
+  '/api/admin/delete-client': './api/admin/delete-client.js',
 };
 
 // Enricheur pour req et res imitant le format Vercel / Express

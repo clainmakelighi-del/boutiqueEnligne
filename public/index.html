@@ -25,6 +25,19 @@
             background: var(--bg-light);
         }
 
+        svg.lucide {
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .ui-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
         .font-display {
             font-family: 'Playfair Display', serif;
         }
@@ -132,7 +145,7 @@
             <div id="google-ads-slot"
                 class="w-full max-w-[728px] min-h-[64px] sm:min-h-[90px] rounded-xl border border-dashed border-gray-300 bg-gray-50/80 flex items-center justify-center px-4 py-2 text-center">
                 <div class="flex items-center gap-2 text-xs text-gray-500">
-                    <i data-lucide="megaphone" stroke-width="1.65" class="w-4 h-4 text-gray-400 shrink-0"></i>
+                    <i data-lucide="megaphone" class="ui-icon text-gray-400" aria-hidden="true"></i>
                     <span>Espace publicitaire Google Ads (728 × 90 / Responsive)</span>
                 </div>
             </div>
@@ -143,7 +156,7 @@
     <header
         class="w-full relative overflow-hidden bg-black text-white py-12 px-4 text-center flex flex-col items-center justify-center min-h-[50vh]">
         <img id="shop-banner-img" src="assets/BARNNIERED.PNG" alt="BELROSE WALLY BANNER"
-            class="absolute inset-0 w-full h-full object-cover opacity-60" onerror="this.src='assets/affiche.png'">
+            class="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none" onerror="this.src='assets/affiche.png'">
             <h1 id="shop-title" class="font-display text-5xl md:text-7xl font-extrabold tracking-wide drop-shadow-md text-pink-400">
                 BELROSE WALLY
             </h1>
@@ -152,11 +165,67 @@
                 class="mt-6 bg-[#ff6469] hover:bg-[#e05257] text-white font-bold rounded-full px-8 py-3 text-lg transition-transform transform hover:scale-105 shadow-lg">
                 Order Now
             </button>
+            <button onclick="openCustomerAccount()"
+                class="mt-3 bg-white/95 hover:bg-white text-gray-900 font-bold rounded-full px-7 py-2.5 text-sm transition-all shadow">
+                Mes commandes
+            </button>
         </div>
     </header>
 
     <!-- CONTENU PRINCIPAL & CATALOGUE -->
     <div class="main-wrapper p-4 md:p-8">
+        <section id="customer-account" class="hidden mb-8 max-w-3xl mx-auto bg-white rounded-2xl shadow-lg p-5 md:p-7">
+            <div class="flex items-start justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-gray-900">Mes commandes</h2>
+                    <p class="text-sm text-gray-500 mt-1">Suivez l’état de vos commandes avec votre e-mail ou téléphone.</p>
+                </div>
+                <button onclick="closeCustomerAccount()" class="text-gray-400 hover:text-gray-700" aria-label="Fermer">✕</button>
+            </div>
+
+            <div id="customer-login-step">
+                <label for="customer-login-channel" class="block text-sm font-semibold text-gray-700 mb-1">Recevoir le code par</label>
+                <select id="customer-login-channel" onchange="updateCustomerContactField()"
+                    class="w-full px-3.5 py-3 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400 mb-3">
+                    <option value="email">E-mail</option>
+                    <option value="phone">SMS (téléphone)</option>
+                </select>
+                <label id="customer-contact-label" for="customer-contact" class="block text-sm font-semibold text-gray-700 mb-1">Adresse e-mail</label>
+                <input id="customer-contact" type="email" autocomplete="email" placeholder="vous@exemple.com"
+                    class="w-full px-3.5 py-3 bg-gray-50 rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-400">
+                <button id="customer-send-code-btn" onclick="sendCustomerCode()"
+                    class="mt-3 w-full bg-gray-900 hover:bg-black text-white font-bold py-3 rounded-xl transition-colors">
+                    Recevoir mon code
+                </button>
+            </div>
+
+            <div id="customer-code-step" class="hidden">
+                <p id="customer-code-hint" class="text-sm text-gray-600 mb-3"></p>
+                <label for="customer-code" class="block text-sm font-semibold text-gray-700 mb-1">Code à 6 chiffres</label>
+                <input id="customer-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"
+                    class="w-full px-3.5 py-3 bg-gray-50 rounded-xl text-center font-mono text-xl tracking-widest outline-none focus:ring-2 focus:ring-pink-400">
+                <button onclick="verifyCustomerCode()"
+                    class="mt-3 w-full bg-[#ff6469] hover:bg-[#e05257] text-white font-bold py-3 rounded-xl transition-colors">
+                    Vérifier et voir mes commandes
+                </button>
+                <button onclick="resetCustomerCode()" class="mt-2 w-full text-sm text-gray-500 hover:text-gray-800 py-2">
+                    Retour
+                </button>
+            </div>
+
+            <div id="customer-orders-view" class="hidden">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <p id="customer-session-label" class="text-sm text-gray-600"></p>
+                    <div class="flex items-center gap-3">
+                        <button onclick="loadCustomerOrders()" class="text-sm font-semibold text-pink-600 hover:text-pink-800">Actualiser</button>
+                        <button onclick="logoutCustomer()" class="text-sm text-gray-500 hover:text-gray-800">Déconnexion</button>
+                    </div>
+                </div>
+                <div id="customer-orders-list" class="space-y-3"></div>
+            </div>
+            <p id="customer-account-message" class="hidden mt-4 text-sm text-center" role="status"></p>
+        </section>
+
         <!-- ESPACE ARTICLE DU MOIS -->
         <section id="article-of-month-section" class="mb-8 hidden"></section>
 
@@ -196,6 +265,8 @@
                     class="w-full px-3.5 py-2.5 bg-white rounded-xl text-sm shadow-sm outline-none focus:ring-2 focus:ring-pink-400">
                 <input type="tel" id="client-phone" placeholder="Numéro Téléphone / WhatsApp"
                     class="w-full px-3.5 py-2.5 bg-white rounded-xl text-sm shadow-sm outline-none focus:ring-2 focus:ring-pink-400">
+                <input type="email" id="client-email" placeholder="E-mail (facultatif, pour suivre par e-mail)"
+                    class="w-full px-3.5 py-2.5 bg-white rounded-xl text-sm shadow-sm outline-none focus:ring-2 focus:ring-pink-400">
                 <input type="text" id="client-address" placeholder="Quartier de livraison (Libreville)"
                     class="w-full px-3.5 py-2.5 bg-white rounded-xl text-sm shadow-sm outline-none focus:ring-2 focus:ring-pink-400">
 
@@ -212,16 +283,13 @@
     <!-- BOUTON WHATSAPP FLOTTANT -->
     <a id="whatsapp-float-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="openWhatsAppChat(event)"
         class="fixed bottom-6 left-6 z-50 flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold px-4 py-3 rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.45L3 20.5l1.55-5.4A8.5 8.5 0 1 1 21 11.5z" />
-            <path
-                d="M9.5 9.25c.25-.45.65-.5 1-.15l.9.9c.25.25.25.65 0 .9l-.45.45a5.5 5.5 0 0 0 2.15 2.15l.45-.45c.25-.25.65-.25.9 0l.9.9c.35.35.3.75-.15 1a2.1 2.1 0 0 1-2.25-.2 8.2 8.2 0 0 1-3.65-3.65 2.1 2.1 0 0 1-.2-2.25z" />
-        </svg>
+        <i data-lucide="message-circle" class="ui-icon" aria-hidden="true"></i>
         <span>WhatsApp</span>
     </a>
 
     <script>
+        if (window.lucide) lucide.createIcons();
+
         const WHATSAPP_PHONE_NUMBER = "24100000000"; // Remplacer par le numéro de téléphone officiel avec indicatif (ex: 241...)
 
         let products = {
@@ -245,16 +313,26 @@
             ]
         };      
 
-        const ALL_CATEGORIES_CONFIG = [
-            { key: 'caps', label: 'Casquettes' },
-            { key: 'sacs', label: 'Sacs & Maroquinerie' },
-            { key: 'parfums', label: 'Parfums' },
-            { key: 'chaînette & bijoux', label: 'Chaînette & Bijoux' }
+        let ALL_CATEGORIES_CONFIG = [
+            { key: 'caps', label: 'Casquettes', description: 'Collection de casquettes de luxe et brodées', icon: 'shirt' },
+            { key: 'sacs', label: 'Sacs & Maroquinerie', description: 'Sacs classiques, bandoulières et cuirs de luxe', icon: 'shopping-bag' },
+            { key: 'parfums', label: 'Parfums', description: 'Fragrances envoûtantes et collections spéciales', icon: 'spray-can' },
+            { key: 'chaînette & bijoux', label: 'Chaînette & Bijoux', description: 'Accessoires, chaînettes et bijoux raffinés', icon: 'gem' }
         ];
 
         let activeCategoryKeys = ['caps', 'sacs', 'parfums', 'chaînette & bijoux'];
         let cart = [];
         let currentCategory = 'caps';
+        let customerOrdersRefreshTimer = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function renderCategoryTabs() {
             const nav = document.getElementById('category-tabs');
@@ -276,10 +354,12 @@
 
             nav.innerHTML = visibleCats.map(c => `
                 <button class="category-tab ${c.key === currentCategory ? 'active' : ''} px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all"
-                    data-cat="${c.key}" onclick="switchCategory('${c.key}', event)">
-                    ${c.label}
+                    data-cat="${escapeHtml(c.key)}">
+                    <i data-lucide="${escapeHtml(c.icon)}" class="ui-icon" aria-hidden="true"></i>
+                    ${escapeHtml(c.label)}
                 </button>
             `).join('');
+            if (window.lucide) lucide.createIcons();
 
             // Réappliquer les couleurs dynamiques sur les tabs
             const p = localStorage.getItem('belrose_primary_color');
@@ -311,21 +391,25 @@
                          Épuisé
                        </button>`
                     : `<button onclick="addToCart('${item.id}')" class="bg-[#ff6469] hover:bg-[#e05257] text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1 transition-all active:scale-95 shadow-md">
-                         <i data-lucide="plus" stroke-width="1.65" class="w-4 h-4 shrink-0"></i> Ajouter
+                         <i data-lucide="plus" class="ui-icon" aria-hidden="true"></i> Ajouter
                        </button>`;
 
                 grid.insertAdjacentHTML('beforeend', `
                     <div class="product-card group bg-white rounded-2xl overflow-hidden flex flex-col shadow-md hover:shadow-xl transition-all duration-300 relative ${isOutOfStock ? 'opacity-70 grayscale-[20%]' : ''}">
                         ${badgeHTML}
                         <div class="w-full h-52 sm:h-60 bg-[#FAF9F6] p-4 flex items-center justify-center overflow-hidden relative">
-                            <img src="${item.img}" alt="${item.name}" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow ${isOutOfStock ? 'opacity-60' : ''}">
+                            <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow ${isOutOfStock ? 'opacity-60' : ''}">
                         </div>
                         <div class="p-5 flex flex-col flex-1">
-                            <h3 class="font-bold text-lg text-gray-900">${item.name}</h3>
-                            <p class="text-sm text-gray-500 mb-4 flex-1">${item.desc}</p>
+                            <h3 class="font-bold text-lg text-gray-900">${escapeHtml(item.name)}</h3>
+                            <p class="text-sm text-gray-500 mb-4 flex-1">${escapeHtml(item.desc)}</p>
                             <div class="flex justify-between items-center mt-auto pt-2">
                                 <span class="font-bold text-lg text-gray-900">${Number(item.price).toLocaleString('fr-FR')} FCFA</span>
-                                ${buttonHTML}
+                                ${isOutOfStock
+                                    ? buttonHTML
+                                    : `<button data-add-product="${escapeHtml(item.id)}" class="bg-[#ff6469] hover:bg-[#e05257] text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-1 transition-all active:scale-95 shadow-md">
+                                         <i data-lucide="plus" class="ui-icon" aria-hidden="true"></i> Ajouter
+                                       </button>`}
                             </div>
                         </div>
                     </div>
@@ -338,10 +422,19 @@
         function switchCategory(cat, evt) {
             currentCategory = cat;
             document.querySelectorAll('.category-tab').forEach(btn => btn.classList.remove('active'));
-            const activeBtn = evt ? evt.currentTarget : document.querySelector(`[data-cat="${cat}"]`);
+            const activeBtn = evt ? evt.target.closest('[data-cat]') : document.querySelector(`[data-cat="${cat}"]`);
             if (activeBtn) activeBtn.classList.add('active');
             renderProducts();
         }
+
+        document.getElementById('category-tabs').addEventListener('click', event => {
+            const button = event.target.closest('[data-cat]');
+            if (button) switchCategory(button.dataset.cat, event);
+        });
+        document.getElementById('product-grid').addEventListener('click', event => {
+            const button = event.target.closest('[data-add-product]');
+            if (button) addToCart(button.dataset.addProduct);
+        });
 
         function addToCart(productId) {
             let product = null;
@@ -401,7 +494,7 @@
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-sm">${itemTotal.toLocaleString('fr-FR')} FCFA</span>
                             <button onclick="removeFromCart(${index})" aria-label="Retirer l'article" class="text-red-500 hover:text-red-700 inline-flex items-center justify-center">
-                                <i data-lucide="trash-2" stroke-width="1.65" class="w-4 h-4 shrink-0"></i>
+                                <i data-lucide="trash-2" class="ui-icon" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -430,6 +523,7 @@
         async function submitOrder() {
             const name = document.getElementById('client-name').value.trim();
             const phone = document.getElementById('client-phone').value.trim();
+            const email = document.getElementById('client-email').value.trim();
             const address = document.getElementById('client-address').value.trim();
             const btn = document.getElementById('submit-order-btn');
 
@@ -441,9 +535,13 @@
                 showToast('Votre panier est vide.', true);
                 return;
             }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showToast('Veuillez vérifier votre adresse e-mail.', true);
+                return;
+            }
 
             const orderPayload = {
-                client: { name, phone, address },
+                client: { name, phone, email, address },
                 items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
                 total: cart.reduce((sum, item) => sum + (item.price * item.qty), 0),
                 paymentMethod: 'Paiement à la livraison (Libreville)'
@@ -468,6 +566,7 @@
                     updateCartUI();
                     document.getElementById('client-name').value = '';
                     document.getElementById('client-phone').value = '';
+                    document.getElementById('client-email').value = '';
                     document.getElementById('client-address').value = '';
                 } else {
                     showToast(data.error || "Erreur lors de l'envoi de la commande.", true);
@@ -478,6 +577,218 @@
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Valider la Commande';
+            }
+        }
+
+        function customerChannel() {
+            return document.getElementById('customer-login-channel').value;
+        }
+
+        function customerContactValue() {
+            return document.getElementById('customer-contact').value.trim();
+        }
+
+        function updateCustomerContactField() {
+            const input = document.getElementById('customer-contact');
+            const label = document.getElementById('customer-contact-label');
+            const isPhone = customerChannel() === 'phone';
+            input.type = isPhone ? 'tel' : 'email';
+            input.autocomplete = isPhone ? 'tel' : 'email';
+            input.placeholder = isPhone ? '+241 77 00 00 00' : 'vous@exemple.com';
+            label.textContent = isPhone ? 'Numéro de téléphone' : 'Adresse e-mail';
+        }
+
+        function showCustomerMessage(message, isError = false) {
+            const element = document.getElementById('customer-account-message');
+            element.textContent = message;
+            element.className = `mt-4 text-sm text-center ${isError ? 'text-red-600' : 'text-green-700'}`;
+        }
+
+        async function openCustomerAccount() {
+            const section = document.getElementById('customer-account');
+            section.classList.remove('hidden');
+            section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('customer-account-message').classList.add('hidden');
+            await loadCustomerOrders(true);
+        }
+
+        function closeCustomerAccount() {
+            document.getElementById('customer-account').classList.add('hidden');
+            if (customerOrdersRefreshTimer) {
+                clearInterval(customerOrdersRefreshTimer);
+                customerOrdersRefreshTimer = null;
+            }
+        }
+
+        async function sendCustomerCode() {
+            const channel = customerChannel();
+            const value = customerContactValue();
+            if (!value) {
+                showCustomerMessage('Saisissez votre adresse e-mail ou votre numéro de téléphone.', true);
+                return;
+            }
+
+            const button = document.getElementById('customer-send-code-btn');
+            button.disabled = true;
+            button.textContent = 'Envoi en cours...';
+            try {
+                const response = await fetch('/api/customer/send-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channel, value })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const error = response.status === 404
+                        ? 'API du compte client introuvable. Redémarrez le serveur ou redéployez le site.'
+                        : (data.error || 'Impossible d’envoyer le code.');
+                    throw new Error(error);
+                }
+
+                document.getElementById('customer-login-step').classList.add('hidden');
+                document.getElementById('customer-code-step').classList.remove('hidden');
+                document.getElementById('customer-code-hint').textContent =
+                    `Si une commande correspond, un code a été envoyé par ${channel === 'email' ? 'e-mail' : 'SMS'}.`;
+                showCustomerMessage(data.message || 'Vérifiez votre boîte de réception ou vos SMS.');
+            } catch (error) {
+                showCustomerMessage(error.message, true);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Recevoir mon code';
+            }
+        }
+
+        async function verifyCustomerCode() {
+            const channel = customerChannel();
+            const value = customerContactValue();
+            const code = document.getElementById('customer-code').value.trim();
+            if (!/^\d{6}$/.test(code)) {
+                showCustomerMessage('Saisissez le code à 6 chiffres reçu.', true);
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/customer/verify-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channel, value, code })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || 'Code invalide.');
+
+                document.getElementById('customer-code-step').classList.add('hidden');
+                document.getElementById('customer-orders-view').classList.remove('hidden');
+                document.getElementById('customer-session-label').textContent = value;
+                await loadCustomerOrders();
+            } catch (error) {
+                showCustomerMessage(error.message, true);
+            }
+        }
+
+        function resetCustomerCode() {
+            document.getElementById('customer-code-step').classList.add('hidden');
+            document.getElementById('customer-login-step').classList.remove('hidden');
+            document.getElementById('customer-code').value = '';
+            document.getElementById('customer-account-message').classList.add('hidden');
+        }
+
+        function orderStatusLabel(status) {
+            const labels = {
+                en_attente: 'En attente',
+                confirmee: 'Confirmée',
+                en_preparation: 'En préparation',
+                en_livraison: 'En cours de livraison',
+                livree: 'Livrée',
+                annulee: 'Annulée'
+            };
+            return labels[status] || 'Statut en cours de mise à jour';
+        }
+
+        function renderCustomerOrders(orders) {
+            const list = document.getElementById('customer-orders-list');
+            list.replaceChildren();
+            if (!orders.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-sm text-gray-500 text-center py-6';
+                empty.textContent = 'Aucune commande trouvée pour ces coordonnées.';
+                list.appendChild(empty);
+                return;
+            }
+
+            orders.forEach(order => {
+                const card = document.createElement('article');
+                card.className = 'border border-gray-100 rounded-xl p-4 bg-gray-50';
+                const heading = document.createElement('div');
+                heading.className = 'flex flex-wrap items-center justify-between gap-2';
+                const reference = document.createElement('strong');
+                reference.className = 'text-gray-900';
+                reference.textContent = `Commande #${order.id}`;
+                const status = document.createElement('span');
+                status.className = 'rounded-full bg-pink-100 text-pink-800 px-3 py-1 text-xs font-semibold';
+                status.textContent = orderStatusLabel(order.status);
+                heading.append(reference, status);
+                card.appendChild(heading);
+
+                const date = document.createElement('p');
+                date.className = 'mt-2 text-xs text-gray-500';
+                date.textContent = order.created_at
+                    ? new Date(order.created_at).toLocaleString('fr-FR')
+                    : '';
+                card.appendChild(date);
+
+                const items = document.createElement('p');
+                items.className = 'mt-2 text-sm text-gray-700';
+                items.textContent = (order.items || []).map(item => `${item.qty} × ${item.name}`).join(', ');
+                card.appendChild(items);
+
+                const total = document.createElement('p');
+                total.className = 'mt-2 text-sm font-bold text-gray-900';
+                total.textContent = `${Number(order.total || 0).toLocaleString('fr-FR')} FCFA`;
+                card.appendChild(total);
+                list.appendChild(card);
+            });
+        }
+
+        async function loadCustomerOrders(allowLoggedOut = false) {
+            try {
+                const response = await fetch('/api/customer/orders', { cache: 'no-store' });
+                const data = await response.json().catch(() => ({}));
+                if (response.status === 401 && allowLoggedOut) return;
+                if (!response.ok) throw new Error(data.error || 'Impossible de charger vos commandes.');
+
+                document.getElementById('customer-login-step').classList.add('hidden');
+                document.getElementById('customer-code-step').classList.add('hidden');
+                document.getElementById('customer-orders-view').classList.remove('hidden');
+                renderCustomerOrders(data.orders || []);
+                if (!customerOrdersRefreshTimer) {
+                    customerOrdersRefreshTimer = setInterval(() => {
+                        if (document.getElementById('customer-account').classList.contains('hidden')) {
+                            clearInterval(customerOrdersRefreshTimer);
+                            customerOrdersRefreshTimer = null;
+                            return;
+                        }
+                        loadCustomerOrders();
+                    }, 20000);
+                }
+            } catch (error) {
+                showCustomerMessage(error.message, true);
+            }
+        }
+
+        async function logoutCustomer() {
+            try {
+                await fetch('/api/customer/logout', { method: 'POST' });
+                if (customerOrdersRefreshTimer) {
+                    clearInterval(customerOrdersRefreshTimer);
+                    customerOrdersRefreshTimer = null;
+                }
+                document.getElementById('customer-orders-view').classList.add('hidden');
+                document.getElementById('customer-login-step').classList.remove('hidden');
+                document.getElementById('customer-contact').value = '';
+                document.getElementById('customer-code').value = '';
+                showCustomerMessage('Vous êtes déconnecté.');
+            } catch (error) {
+                showCustomerMessage('Impossible de fermer la session.', true);
             }
         }
 
@@ -497,13 +808,33 @@
             document.getElementById('category-tabs').scrollIntoView({ behavior: 'smooth' });
         }
 
+        async function fetchStoreCategories() {
+            try {
+                const res = await fetch('/api/categories');
+                if (!res.ok) throw new Error('Impossible de charger les catégories.');
+                const data = await res.json();
+                const categories = Array.isArray(data.categories) ? data.categories : [];
+                ALL_CATEGORIES_CONFIG = categories.map(category => ({
+                    key: category.id,
+                    label: category.name,
+                    description: category.description || '',
+                    icon: category.icon || 'tag'
+                }));
+                activeCategoryKeys = ALL_CATEGORIES_CONFIG.map(category => category.key);
+                renderCategoryTabs();
+            } catch (err) {
+                console.error('Erreur API catégories:', err);
+            }
+        }
+
         async function fetchRealTimeProducts() {
             try {
+                await fetchStoreCategories();
                 const res = await fetch('/api/products');
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.products && data.products.length > 0) {
-                        const grouped = { caps: [], sacs: [], parfums: [], 'chaînette & bijoux': [] };
+                    if (Array.isArray(data.products)) {
+                        const grouped = Object.fromEntries(ALL_CATEGORIES_CONFIG.map(category => [category.key, []]));
                         data.products.forEach(p => {
                             if (!grouped[p.category]) grouped[p.category] = [];
                             grouped[p.category].push(p);
@@ -567,7 +898,7 @@
                 slotEl.className = 'w-full max-w-[728px] min-h-[64px] sm:min-h-[90px] rounded-xl border border-dashed border-gray-300 bg-gray-50/80 flex items-center justify-center px-4 py-2 text-center';
                 slotEl.innerHTML = `
                     <div class="flex items-center gap-2 text-xs text-gray-500">
-                        <i data-lucide="megaphone" stroke-width="1.65" class="w-4 h-4 text-gray-400 shrink-0"></i>
+                        <i data-lucide="megaphone" class="ui-icon text-gray-400" aria-hidden="true"></i>
                         <span>Espace publicitaire Google Ads (728 × 90 / Responsive)</span>
                     </div>
                 `;
@@ -609,7 +940,7 @@
                 <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100 grid grid-cols-1 md:grid-cols-12">
                     <div class="md:col-span-5 bg-[#FAF9F6] p-6 flex items-center justify-center relative min-h-[220px]">
                         <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-900 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
-                            <i data-lucide="award" stroke-width="1.65" class="w-3.5 h-3.5 shrink-0"></i>
+                            <i data-lucide="award" class="ui-icon" aria-hidden="true"></i>
                             <span>${title}</span>
                         </span>
                         <img src="${featured.img}" alt="${featured.name}"
@@ -632,7 +963,7 @@
                             ${isOutOfStock
                                 ? `<button disabled class="bg-gray-200 text-gray-400 font-bold px-5 py-2.5 rounded-xl text-sm cursor-not-allowed">Épuisé</button>`
                                 : `<button onclick="addToCart('${featured.id}')" class="bg-[#ff6469] hover:bg-[#e05257] text-white font-bold px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 transition-all active:scale-95 shadow-md">
-                                     <i data-lucide="shopping-bag" stroke-width="1.65" class="w-4 h-4 shrink-0"></i>
+                                     <i data-lucide="shopping-bag" class="ui-icon" aria-hidden="true"></i>
                                      <span>Ajouter au panier</span>
                                    </button>`
                             }
@@ -646,6 +977,7 @@
         // Execution initiale
         renderArticleOfMonth();
         renderCategoryTabs();
+        fetchStoreCategories();
         fetchRealTimeProducts();
 
         function applyThemeColors(primary, secondary) {
@@ -700,14 +1032,6 @@
             if (cachedPrimary) {
                 applyThemeColors(cachedPrimary, cachedSecondary);
             }
-            const cachedCats = localStorage.getItem('belrose_active_categories');
-            if (cachedCats) {
-                try {
-                    activeCategoryKeys = JSON.parse(cachedCats);
-                    renderCategoryTabs();
-                } catch(e) {}
-            }
-
             // 2. Récupération des paramètres officiels depuis le serveur
             try {
                 const res = await fetch('/api/settings');
@@ -719,7 +1043,6 @@
                             storeName,
                             primaryColor,
                             secondaryColor,
-                            activeCategories,
                             featuredProductId,
                             featuredTitle,
                             featuredSubtitle
@@ -744,11 +1067,6 @@
                             applyThemeColors(primaryColor, secondaryColor);
                             localStorage.setItem('belrose_primary_color', primaryColor);
                             if (secondaryColor) localStorage.setItem('belrose_secondary_color', secondaryColor);
-                        }
-                        if (Array.isArray(activeCategories)) {
-                            activeCategoryKeys = activeCategories;
-                            localStorage.setItem('belrose_active_categories', JSON.stringify(activeCategories));
-                            renderCategoryTabs();
                         }
                     }
                 }
