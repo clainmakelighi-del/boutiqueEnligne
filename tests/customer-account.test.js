@@ -160,6 +160,75 @@ test('customer phone login sends a one-time code only to the phone on an order',
   }
 });
 
+test('customer email login matches camelCase contact fields in Firestore orders', async () => {
+  const dbPath = require.resolve('../models/db');
+  const otpPath = require.resolve('../lib/otp');
+  const notifyPath = require.resolve('../lib/notify');
+  const handlerPath = require.resolve('../api/customer/send-code');
+  const previous = [dbPath, otpPath, notifyPath, handlerPath].map(path => require.cache[path]);
+  const checkedOrderFields = [];
+  let sentEmail;
+
+  const supabase = {
+    from(table) {
+      let selectedField;
+      const builder = {
+        select() { return builder; },
+        eq(field) { selectedField = field; if (table === 'orders') checkedOrderFields.push(field); return builder; },
+        range() { return builder; },
+        then(resolve, reject) {
+          const data = table === 'orders' && selectedField === 'clientEmail' ? [{ id: 21 }] : [];
+          return Promise.resolve({ data, error: null }).then(resolve, reject);
+        }
+      };
+      return builder;
+    }
+  };
+  require.cache[dbPath] = {
+    id: dbPath,
+    filename: dbPath,
+    loaded: true,
+    exports: { supabase, isFirebaseConnected: true }
+  };
+  require.cache[otpPath] = {
+    id: otpPath,
+    filename: otpPath,
+    loaded: true,
+    exports: { storeOtp: async () => '123456' }
+  };
+  require.cache[notifyPath] = {
+    id: notifyPath,
+    filename: notifyPath,
+    loaded: true,
+    exports: { sendEmail: async input => { sentEmail = input; return { ok: true }; } }
+  };
+  delete require.cache[handlerPath];
+
+  try {
+    const handler = require(handlerPath);
+    const response = {
+      statusCode: 200,
+      setHeader() {},
+      status(code) { this.statusCode = code; return this; },
+      json(body) { this.body = body; return this; }
+    };
+    await handler({
+      method: 'POST',
+      body: { channel: 'email', value: ' Client@Example.com ' }
+    }, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(checkedOrderFields, ['client_email', 'clientEmail']);
+    assert.equal(sentEmail.to, 'client@example.com');
+    assert.match(response.body.message, /Code envoyé/);
+  } finally {
+    [dbPath, otpPath, notifyPath, handlerPath].forEach((path, index) => {
+      if (previous[index]) require.cache[path] = previous[index];
+      else delete require.cache[path];
+    });
+  }
+});
+
 test('customer code verification creates a customer-only session cookie', async () => {
   const otpPath = require.resolve('../lib/otp');
   const authPath = require.resolve('../lib/auth');

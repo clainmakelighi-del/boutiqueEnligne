@@ -1,4 +1,4 @@
-const { supabase } = require('../../models/db');
+const { supabase, isFirebaseConnected } = require('../../models/db');
 const { storeOtp } = require('../../lib/otp');
 const { sendEmail, sendSms } = require('../../lib/notify');
 const { normalizeEmail, isValidEmail, normalizePhone, isValidPhone } = require('../../lib/customer-contact');
@@ -20,18 +20,28 @@ module.exports = async function handler(req, res) {
   }
 
   const purpose = `customer-${channel}`;
-  const contactField = channel === 'email' ? 'client_email' : 'client_phone_normalized';
+  const contactFields = [channel === 'email' ? 'client_email' : 'client_phone_normalized'];
+  if (isFirebaseConnected) {
+    contactFields.push(channel === 'email' ? 'clientEmail' : 'clientPhoneNormalized');
+  }
 
   try {
-    const { data: orders, error: orderError } = await supabase
-      .from('orders')
-      .select('id')
-      .eq(contactField, target)
-      .range(0, 0);
+    let orders = [];
+    for (const contactField of contactFields) {
+      const { data, error: orderError } = await supabase
+        .from('orders')
+        .select('id')
+        .eq(contactField, target)
+        .range(0, 0);
 
-    if (orderError) {
-      console.error('[customer/send-code] Erreur de recherche de commande :', orderError);
-      return res.status(503).json({ error: 'Service indisponible. Réessayez plus tard.' });
+      if (orderError) {
+        console.error('[customer/send-code] Erreur de recherche de commande :', orderError);
+        return res.status(503).json({ error: 'Service indisponible. Réessayez plus tard.' });
+      }
+      if (data && data.length > 0) {
+        orders = data;
+        break;
+      }
     }
 
     const genericMessage = 'Si une commande correspond à ces coordonnées, un code de vérification va être envoyé.';
