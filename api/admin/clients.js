@@ -2,6 +2,8 @@ const { supabase } = require('../../models/db');
 const { verifyAdminRequest } = require('../../lib/auth');
 
 module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Méthode non autorisée.' });
@@ -14,7 +16,7 @@ module.exports = async function handler(req, res) {
   try {
     const { data, error } = await supabase
       .from('clients')
-      .select('*')
+      .select('id,name,phone,email,address,source,notes,created_at')
       .order('created_at', { ascending: false });
 
     if (error) {

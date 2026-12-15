@@ -2,6 +2,8 @@ const { supabase } = require('../../models/db');
 const { verifyAdminRequest } = require('../../lib/auth');
 
 module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'DELETE') {
     res.setHeader('Allow', 'DELETE');
     return res.status(405).json({ error: 'Méthode non autorisée.' });
