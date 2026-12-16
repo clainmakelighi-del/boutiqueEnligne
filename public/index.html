@@ -179,6 +179,7 @@
                 <div>
                     <h2 class="font-display text-2xl font-bold text-gray-900">Mes commandes</h2>
                     <p class="text-sm text-gray-500 mt-1">Suivez l’état de vos commandes avec votre e-mail ou téléphone.</p>
+                    <p class="text-xs text-gray-500 mt-1">Utilisez le contact indiqué lors de la commande. L’e-mail étant facultatif, aucun code e-mail ne peut être envoyé si vous ne l’aviez pas renseigné.</p>
                 </div>
                 <button onclick="closeCustomerAccount()" class="text-gray-400 hover:text-gray-700" aria-label="Fermer">✕</button>
             </div>
@@ -277,6 +278,18 @@
             </div>
         </aside>
     </div>
+
+    <dialog id="customer-code-popup" class="w-11/12 max-w-md rounded-2xl border-0 p-0 shadow-2xl"
+        aria-labelledby="customer-code-popup-title" aria-describedby="customer-code-popup-message">
+        <div class="p-6">
+            <h2 id="customer-code-popup-title" class="font-display text-xl font-bold text-gray-900">Information</h2>
+            <p id="customer-code-popup-message" class="mt-3 text-sm text-gray-600"></p>
+            <button type="button" onclick="closeCustomerCodePopup()"
+                class="mt-5 w-full rounded-xl bg-gray-900 py-3 font-bold text-white hover:bg-black">
+                OK
+            </button>
+        </div>
+    </dialog>
 
     <div id="toast"></div>
 
@@ -604,6 +617,19 @@
             element.className = `mt-4 text-sm text-center ${isError ? 'text-red-600' : 'text-green-700'}`;
         }
 
+        function showCustomerCodePopup(message, isError = false) {
+            const popup = document.getElementById('customer-code-popup');
+            document.getElementById('customer-code-popup-title').textContent =
+                isError ? 'Envoi impossible' : 'Vérifiez votre boîte';
+            document.getElementById('customer-code-popup-message').textContent = message;
+            if (typeof popup.showModal === 'function') popup.showModal();
+            else showToast(message, isError);
+        }
+
+        function closeCustomerCodePopup() {
+            document.getElementById('customer-code-popup').close();
+        }
+
         async function openCustomerAccount() {
             const section = document.getElementById('customer-account');
             section.classList.remove('hidden');
@@ -649,9 +675,12 @@
                 document.getElementById('customer-code-step').classList.remove('hidden');
                 document.getElementById('customer-code-hint').textContent =
                     `Si une commande correspond, un code a été envoyé par ${channel === 'email' ? 'e-mail' : 'SMS'}.`;
-                showCustomerMessage(data.message || 'Vérifiez votre boîte de réception ou vos SMS.');
+                const message = 'Si une commande correspond à ces coordonnées, un code a été envoyé. Vérifiez aussi vos courriers indésirables.';
+                showCustomerMessage(message);
+                showCustomerCodePopup(message);
             } catch (error) {
                 showCustomerMessage(error.message, true);
+                showCustomerCodePopup(error.message, true);
             } finally {
                 button.disabled = false;
                 button.textContent = 'Recevoir mon code';

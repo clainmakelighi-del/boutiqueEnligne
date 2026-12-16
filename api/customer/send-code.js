@@ -90,7 +90,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      message: channel === 'email' ? `Code envoyé à ${target}.` : `Code envoyé par SMS au ${target}.`
+      message: genericMessage
     });
   } catch (err) {
     console.error('[customer/send-code] Erreur :', err);

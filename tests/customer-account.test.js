@@ -79,6 +79,71 @@ test('customer orders endpoint requires a verified session and filters by that c
   }
 });
 
+test('customer orders endpoint lists camelCase Firestore orders without duplicates', async () => {
+  const dbPath = require.resolve('../models/db');
+  const authPath = require.resolve('../lib/auth');
+  const handlerPath = require.resolve('../api/customer/orders');
+  const previous = [dbPath, authPath, handlerPath].map(path => require.cache[path]);
+  const checkedFields = [];
+  let customer = { role: 'customer', channel: 'email', email: 'client@example.com' };
+  const order = {
+    id: 'order-21',
+    items: '[]',
+    total: 25000,
+    status: 'en_livraison',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    paymentMethod: 'Paiement à la livraison'
+  };
+  const builder = {
+    select() { return builder; },
+    eq(field) { checkedFields.push(field); return builder; },
+    then(resolve, reject) {
+      const data = checkedFields[checkedFields.length - 1] === 'clientEmail' ? [order] : [];
+      return Promise.resolve({ data, error: null }).then(resolve, reject);
+    }
+  };
+  require.cache[dbPath] = {
+    id: dbPath,
+    filename: dbPath,
+    loaded: true,
+    exports: { supabase: { from: () => builder }, isFirebaseConnected: true }
+  };
+  require.cache[authPath] = {
+    id: authPath,
+    filename: authPath,
+    loaded: true,
+    exports: { verifyCustomerRequest: () => customer }
+  };
+  delete require.cache[handlerPath];
+
+  try {
+    const handler = require(handlerPath);
+    const response = {
+      statusCode: 200,
+      setHeader() {},
+      status(code) { this.statusCode = code; return this; },
+      json(body) { this.body = body; return this; }
+    };
+    await handler({ method: 'GET', headers: {} }, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(checkedFields, ['client_email', 'clientEmail']);
+    assert.equal(response.body.orders.length, 1);
+    assert.equal(response.body.orders[0].created_at, order.createdAt);
+    assert.equal(response.body.orders[0].payment_method, order.paymentMethod);
+
+    customer = { role: 'customer', channel: 'phone', phone: '+24177123456' };
+    checkedFields.length = 0;
+    await handler({ method: 'GET', headers: {} }, response);
+    assert.deepEqual(checkedFields, ['client_phone_normalized', 'clientPhoneNormalized']);
+  } finally {
+    [dbPath, authPath, handlerPath].forEach((path, index) => {
+      if (previous[index]) require.cache[path] = previous[index];
+      else delete require.cache[path];
+    });
+  }
+});
+
 test('customer phone login sends a one-time code only to the phone on an order', async () => {
   const dbPath = require.resolve('../models/db');
   const otpPath = require.resolve('../lib/otp');
@@ -220,7 +285,10 @@ test('customer email login matches camelCase contact fields in Firestore orders'
     assert.equal(response.statusCode, 200);
     assert.deepEqual(checkedOrderFields, ['client_email', 'clientEmail']);
     assert.equal(sentEmail.to, 'client@example.com');
-    assert.match(response.body.message, /Code envoyé/);
+    assert.equal(
+      response.body.message,
+      'Si une commande correspond à ces coordonnées, un code de vérification va être envoyé.'
+    );
   } finally {
     [dbPath, otpPath, notifyPath, handlerPath].forEach((path, index) => {
       if (previous[index]) require.cache[path] = previous[index];
