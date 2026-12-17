@@ -1,7 +1,8 @@
 const { supabase, isFirebaseConnected } = require('../../models/db');
-const { storeOtp } = require('../../lib/otp');
+const { storeOtp, discardOtp } = require('../../lib/otp');
 const { sendEmail, sendSms } = require('../../lib/notify');
 const { normalizeEmail, isValidEmail, normalizePhone, isValidPhone } = require('../../lib/customer-contact');
+const { getCustomerOrderContactFields } = require('../../lib/customer-order-fields');
 
 const RESEND_DELAY_MS = 60 * 1000;
 
@@ -20,10 +21,7 @@ module.exports = async function handler(req, res) {
   }
 
   const purpose = `customer-${channel}`;
-  const contactFields = [channel === 'email' ? 'client_email' : 'client_phone_normalized'];
-  if (isFirebaseConnected) {
-    contactFields.push(channel === 'email' ? 'clientEmail' : 'clientPhoneNormalized');
-  }
+  const contactFields = getCustomerOrderContactFields(channel, isFirebaseConnected);
 
   try {
     let orders = [];
@@ -61,7 +59,7 @@ module.exports = async function handler(req, res) {
 
     const lastSentAt = existingCodes && existingCodes[0] && new Date(existingCodes[0].created_at).getTime();
     if (lastSentAt && Date.now() - lastSentAt < RESEND_DELAY_MS) {
-      return res.status(429).json({ error: 'Veuillez patienter une minute avant de demander un nouveau code.' });
+      return res.status(200).json({ success: true, message: genericMessage });
     }
 
     const code = await storeOtp(target, purpose);
@@ -77,10 +75,7 @@ module.exports = async function handler(req, res) {
       });
 
     if (delivery.skipped || delivery.error) {
-      const { error: cleanupError } = await supabase.from('customer_otps').delete().eq('id', otpId);
-      if (cleanupError) {
-        console.error('[customer/send-code] Impossible de supprimer le code non envoyé :', cleanupError);
-      }
+      await discardOtp(target, purpose, code);
       return res.status(503).json({
         error: channel === 'phone'
           ? 'Envoi SMS indisponible. Vérifiez la configuration Twilio.'

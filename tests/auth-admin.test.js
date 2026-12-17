@@ -150,7 +150,7 @@ test('OTP codes are persisted as hashes, expire by timestamp and are consumed on
   delete require.cache[otpPath];
 
   try {
-    const { storeOtp, verifyOtp } = require(otpPath);
+    const { storeOtp, discardOtp, verifyOtp } = require(otpPath);
     const code = await storeOtp('admin@example.test');
     assert.match(code, /^\d{6}$/);
     assert.notEqual(row.code_hash, code);
@@ -169,6 +169,13 @@ test('OTP codes are persisted as hashes, expire by timestamp and are consumed on
     row.expires_at = new Date(Date.now() - 1000).toISOString();
     const expired = await verifyOtp('admin@example.test', code);
     assert.equal(expired.valid, false);
+    assert.equal(row, null);
+
+    const unsentCode = await storeOtp('client@example.test', 'customer-email');
+    const differentCode = unsentCode === '000000' ? '000001' : '000000';
+    assert.equal(await discardOtp('client@example.test', 'customer-email', differentCode), false);
+    assert.ok(row);
+    assert.equal(await discardOtp('client@example.test', 'customer-email', unsentCode), true);
     assert.equal(row, null);
   } finally {
     if (previousSecret === undefined) delete process.env.JWT_SECRET;

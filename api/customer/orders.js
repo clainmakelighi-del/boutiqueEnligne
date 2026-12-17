@@ -1,5 +1,6 @@
 const { supabase, isFirebaseConnected } = require('../../models/db');
 const { verifyCustomerRequest } = require('../../lib/auth');
+const { getCustomerOrderContactFields } = require('../../lib/customer-order-fields');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -12,12 +13,8 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: 'Veuillez vous connecter pour consulter vos commandes.' });
   }
 
-  const field = customer.channel === 'email' ? 'client_email' : 'client_phone_normalized';
   const value = customer.channel === 'email' ? customer.email : customer.phone;
-  const contactFields = [field];
-  if (isFirebaseConnected) {
-    contactFields.push(customer.channel === 'email' ? 'clientEmail' : 'clientPhoneNormalized');
-  }
+  const contactFields = getCustomerOrderContactFields(customer.channel, isFirebaseConnected);
   const columns = 'id,items,total,status,created_at,payment_method'
     + (isFirebaseConnected ? ',createdAt,paymentMethod' : '');
 

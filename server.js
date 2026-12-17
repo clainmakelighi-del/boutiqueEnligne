@@ -1,11 +1,15 @@
 // server.js - Serveur local pour BELROSE WALLY (BELSHOP)
-require('dotenv').config();
+if (process.env.NODE_ENV !== 'production' && process.env.VERCEL_ENV !== 'production') {
+  require('dotenv').config();
+}
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { verifyAdminRequest } = require('./lib/auth');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -80,23 +84,39 @@ function enhanceReqRes(req, res, parsedUrl) {
 
 // Extraction du body en JSON
 function parseBody(req) {
-  return new Promise((resolve) => {
-    let bodyData = '';
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let bodySize = 0;
+    let tooLarge = false;
     req.on('data', (chunk) => {
-      bodyData += chunk;
+      if (tooLarge) return;
+      bodySize += chunk.length;
+      if (bodySize > MAX_BODY_BYTES) {
+        tooLarge = true;
+        const error = new Error('Request body too large.');
+        error.statusCode = 413;
+        reject(error);
+        return;
+      }
+      chunks.push(chunk);
     });
     req.on('end', () => {
+      if (tooLarge) return;
+      const bodyData = Buffer.concat(chunks).toString('utf8');
       if (bodyData) {
         try {
           req.body = JSON.parse(bodyData);
-        } catch (_) {
-          req.body = bodyData;
+        } catch (error) {
+          error.statusCode = 400;
+          reject(error);
+          return;
         }
       } else {
         req.body = {};
       }
       resolve();
     });
+    req.on('error', reject);
   });
 }
 
@@ -108,23 +128,35 @@ const server = http.createServer(async (req, res) => {
 
   // 1. Endpoint d'actualisation de la base de données
   if (pathname === '/api/admin/refresh-db') {
+    if (!verifyAdminRequest(req)) {
+      return res.status(401).json({ error: 'Session non autorisée. Veuillez vous reconnecter.' });
+    }
+
     try {
       delete require.cache[require.resolve('./models/db')];
       const { supabase } = require('./models/db');
-      const { data: products } = await supabase.from('products').select('*');
-      const { data: orders } = await supabase.from('orders').select('*');
-      const { data: clients } = await supabase.from('clients').select('*');
+      const [products, orders, clients] = await Promise.all([
+        supabase.from('products').select('id', { count: 'exact' }),
+        supabase.from('orders').select('id', { count: 'exact' }),
+        supabase.from('clients').select('id', { count: 'exact' })
+      ]);
+      const result = [products, orders, clients].find(item => item.error);
+      if (result) {
+        console.error('[admin/refresh-db] Erreur de lecture des compteurs :', result.error);
+        return res.status(503).json({ error: 'Impossible d’actualiser les compteurs.' });
+      }
       return res.status(200).json({
         success: true,
         message: 'Base de données actualisée avec succès !',
         counts: {
-          products: products ? products.length : 0,
-          orders: orders ? orders.length : 0,
-          clients: clients ? clients.length : 0
+          products: products.count ?? (products.data || []).length,
+          orders: orders.count ?? (orders.data || []).length,
+          clients: clients.count ?? (clients.data || []).length
         }
       });
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      console.error('[admin/refresh-db] Erreur inattendue :', err);
+      return res.status(500).json({ error: 'Erreur interne du serveur.' });
     }
   }
 
@@ -145,7 +177,13 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       console.error(`[API Error] ${pathname}:`, err);
       if (!res.writableEnded) {
-        res.status(500).json({ error: 'Erreur interne du serveur API', details: err.message });
+        const statusCode = err.statusCode === 400 || err.statusCode === 413 ? err.statusCode : 500;
+        const message = statusCode === 400
+          ? 'Corps JSON invalide.'
+          : statusCode === 413
+            ? 'Requête trop volumineuse.'
+            : 'Erreur interne du serveur API.';
+        res.status(statusCode).json({ error: message });
       }
       return;
     }

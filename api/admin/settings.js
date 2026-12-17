@@ -149,7 +149,7 @@ module.exports = async function handler(req, res) {
       });
     } catch (err) {
       console.error('[settings-post] Erreur :', err);
-      return res.status(500).json({ error: 'Erreur lors de la sauvegarde : ' + err.message });
+      return res.status(500).json({ error: 'Erreur lors de la sauvegarde des paramètres.' });
     }
   }
 

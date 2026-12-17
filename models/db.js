@@ -7,8 +7,11 @@ const fs = require('fs');
 const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
 const { createFirestoreAdapter } = require('./firestore-adapter');
+const isTestMode = process.env.NODE_ENV === 'test';
+const isProductionRuntime = !isTestMode && (process.env.NODE_ENV === 'production'
+  || process.env.VERCEL_ENV === 'production');
 
-const firebaseConfigPresent = Boolean(
+const firebaseConfigPresent = !isTestMode && Boolean(
   process.env.FIREBASE_SERVICE_ACCOUNT ||
   process.env.FIREBASE_PROJECT_ID ||
   process.env.FIREBASE_CLIENT_EMAIL ||
@@ -33,49 +36,60 @@ if (firebaseConfigPresent) {
       throw new Error('FIREBASE_SERVICE_ACCOUNT ou les trois variables FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL et FIREBASE_PRIVATE_KEY sont requises.');
     }
 
-    const admin = require('firebase-admin');
-    const app = admin.apps.length
-      ? admin.app()
-      : admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-    firestore = admin.firestore(app);
+    const { getApp, getApps, initializeApp, cert } = require('firebase-admin/app');
+    const { getFirestore } = require('firebase-admin/firestore');
+    const app = getApps().length
+      ? getApp()
+      : initializeApp({ credential: cert(serviceAccount) });
+    firestore = getFirestore(app);
     isFirebaseConnected = true;
     console.log('[models/db.js] Connecté à Firebase Firestore.');
   } catch (err) {
-    throw new Error(`[models/db.js] Configuration Firebase invalide : ${err.message}`);
+    console.error('[models/db.js] Configuration Firebase invalide.');
+    throw new Error('Configuration Firebase invalide. Vérifiez le compte de service et les variables Firebase.');
   }
 }
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
-
-const isSupabaseConfigured = Boolean(
-  SUPABASE_URL && 
-  !SUPABASE_URL.includes('xxxx') && 
-  SUPABASE_SERVICE_KEY && 
-  !SUPABASE_SERVICE_KEY.includes('xxxx')
-);
+const hasSupabaseConfig = !isTestMode && Boolean(SUPABASE_URL || SUPABASE_SERVICE_KEY);
+const isSupabaseConfigured = !isTestMode && Boolean(SUPABASE_URL && SUPABASE_SERVICE_KEY);
 
 let supabase;
 let isSupabaseConnected = false;
 
 if (firestore) {
   supabase = createFirestoreAdapter(firestore);
+} else if (hasSupabaseConfig && !isSupabaseConfigured) {
+  throw new Error('SUPABASE_URL et SUPABASE_SERVICE_KEY doivent être configurées ensemble.');
 } else if (isSupabaseConfigured) {
   try {
+    const parsedUrl = new URL(SUPABASE_URL);
+    if (parsedUrl.protocol !== 'https:' && isProductionRuntime) {
+      throw new Error('SUPABASE_URL doit utiliser HTTPS en production.');
+    }
     supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
       auth: { persistSession: false },
     });
     isSupabaseConnected = true;
     console.log('[models/db.js] Connecté à Supabase Cloud.');
   } catch (err) {
-    console.warn('[models/db.js] Échec connexion Supabase, bascule en local :', err.message);
+    console.error('[models/db.js] Configuration Supabase invalide.');
+    throw new Error('Configuration Supabase invalide. Vérifiez SUPABASE_URL et SUPABASE_SERVICE_KEY.');
   }
+}
+
+if (!supabase && isProductionRuntime) {
+  throw new Error('Base cloud non configurée. Configurez Firebase Firestore ou Supabase.');
 }
 
 if (!supabase) {
   // Mode local / autonome : stockage persistant dans data/db.json
-  const DATA_DIR = path.join(__dirname, '..', 'data');
-  const DB_FILE = path.join(DATA_DIR, 'db.json');
+  const DB_FILE = process.env.LOCAL_DB_PATH
+    ? path.resolve(process.env.LOCAL_DB_PATH)
+    : path.join(__dirname, '..', 'data', 'db.json');
+  const DATA_DIR = path.dirname(DB_FILE);
+  let testDatabase = null;
 
   const INITIAL_PRODUCTS = [
     { id: 'c1', category: 'caps', name: 'CASQUETTE NOIR', desc: 'Casquette élégante brodée avec filet de ventilation', price: 15000, stock: 12, alertThreshold: 3, img: 'assets/casquette (1).png', created_at: new Date().toISOString() },
@@ -131,42 +145,49 @@ if (!supabase) {
     { id: 3, name: 'Franck Obame', phone: '+241 74 11 22 33', email: 'franck.o@gmail.com', address: 'Libreville, Akébé', source: 'manuel', notes: 'Visite boutique physique', created_at: new Date().toISOString() }
   ];
 
-  function loadLocalDb() {
-    try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-      }
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.products && parsed.orders) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      console.warn('[db.js] Réinitialisation data/db.json');
-    }
-
-    const initial = {
+  function createInitialDb() {
+    return {
       products: INITIAL_PRODUCTS,
       orders: INITIAL_ORDERS,
       clients: INITIAL_CLIENTS
     };
+  }
+
+  function loadLocalDb() {
+    if (isTestMode) {
+      if (!testDatabase) testDatabase = createInitialDb();
+      return testDatabase;
+    }
+
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (!fs.existsSync(DB_FILE)) {
+      const initial = createInitialDb();
+      saveLocalDb(initial);
+      return initial;
+    }
+
+    const raw = fs.readFileSync(DB_FILE, 'utf-8');
+    let parsed;
     try {
-      fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
-    } catch (_) {}
-    return initial;
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error(`[db.js] JSON local invalide (${path.basename(DB_FILE)}).`);
+    }
+    if (!parsed || typeof parsed !== 'object'
+      || !Array.isArray(parsed.products) || !Array.isArray(parsed.orders)) {
+      throw new Error(`[db.js] Structure locale invalide (${path.basename(DB_FILE)}).`);
+    }
+    if (!Array.isArray(parsed.clients)) parsed.clients = [];
+    return parsed;
   }
 
   function saveLocalDb(data) {
-    try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-      }
-      fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
-    } catch (e) {
-      console.error('[db.js] Erreur écriture data/db.json:', e.message);
+    if (isTestMode) {
+      testDatabase = data;
+      return;
     }
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
   }
 
   // Adaptateur local compatible avec les appels de données existants.

@@ -4,22 +4,23 @@
   "private": true,
   "description": "Boutique e-commerce BELROSE WALLY (Libreville, Gabon) — SPA + API Serverless Vercel + Supabase.",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "dev:vercel": "vercel dev",
     "deploy": "vercel --prod",
-    "hash-password": "node scripts/hash-password.js"
+    "hash-password": "node scripts/hash-password.js",
+    "test": "node scripts/run-tests.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",
     "bcryptjs": "^2.4.3",
-    "cookie": "^0.6.0",
+    "cookie": "^0.7.2",
     "dotenv": "^18.0.1",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.7.0",
     "jsonwebtoken": "^9.0.2",
-    "nodemailer": "^6.9.15"
+    "nodemailer": "^10.6.7"
   }
 }

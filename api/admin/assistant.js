@@ -127,7 +127,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ success: true, mode: 'ai', answer, stats });
   } catch (err) {
     console.error('[admin/assistant] Erreur :', err);
-    return res.status(502).json({ error: err.message || 'Impossible de contacter l’assistant.' });
+    return res.status(502).json({ error: 'Impossible de contacter l’assistant pour le moment.' });
   }
 };
 

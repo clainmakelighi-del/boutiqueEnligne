@@ -33,7 +33,11 @@ module.exports = async function handler(req, res) {
         .select('*')
         .order('created_at', { ascending: true });
 
-      if (!error && data && data.length > 0) {
+      if (error) {
+        console.error('[api/products] Erreur de lecture du catalogue :', error);
+        return res.status(503).json({ error: 'Catalogue indisponible. Réessayez plus tard.' });
+      }
+      if (data && data.length > 0) {
         const visibleProducts = admin ? data : data.filter(product => product.is_active !== false);
         return res.status(200).json({ success: true, products: visibleProducts });
       }
@@ -42,8 +46,8 @@ module.exports = async function handler(req, res) {
         products: DEFAULT_PRODUCTS.filter(product => admin || product.is_active !== false)
       });
     } catch (err) {
-      console.warn('[api/products] Erreur GET :', err.message);
-      return res.status(200).json({ success: true, products: DEFAULT_PRODUCTS });
+      console.error('[api/products] Erreur GET :', err);
+      return res.status(503).json({ error: 'Catalogue indisponible. Réessayez plus tard.' });
     }
   }
 
@@ -138,7 +142,7 @@ module.exports = async function handler(req, res) {
       });
     } catch (err) {
       console.error('[products-post] Erreur :', err);
-      return res.status(500).json({ error: "Erreur lors de l'enregistrement : " + err.message });
+      return res.status(500).json({ error: "Impossible d'enregistrer le produit." });
     }
   }
 
@@ -162,7 +166,7 @@ module.exports = async function handler(req, res) {
       });
     } catch (err) {
       console.error('[products-delete] Erreur :', err);
-      return res.status(500).json({ error: 'Erreur lors de la suppression : ' + err.message });
+      return res.status(500).json({ error: 'Impossible de supprimer le produit.' });
     }
   }
 
